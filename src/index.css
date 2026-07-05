@@ -1,0 +1,115 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply font-body text-clinic-ink antialiased;
+    background-color: #ffffff;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display text-clinic-navy;
+  }
+
+  ::selection {
+    background-color: #4FA9D6;
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid #1E8A82;
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .container-clinic {
+    @apply max-w-7xl mx-auto px-6 md:px-10;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs md:text-sm font-label font-semibold tracking-[0.18em] uppercase text-clinic-teal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Part 3 additions — react-datepicker theming + skeleton shimmer    */
+/* Scoped under .clinic-datepicker so nothing above is affected.     */
+/* ---------------------------------------------------------------- */
+.clinic-datepicker .react-datepicker {
+  font-family: 'Inter', sans-serif;
+  border: 1px solid #E7EEF2;
+  border-radius: 1rem;
+  box-shadow: 0 20px 60px -15px rgba(11, 53, 86, 0.28);
+  overflow: hidden;
+}
+.clinic-datepicker .react-datepicker__header {
+  background-color: #0B3556;
+  border-bottom: none;
+  padding-top: 1rem;
+}
+.clinic-datepicker .react-datepicker__current-month,
+.clinic-datepicker .react-datepicker__day-name {
+  color: #ffffff;
+}
+.clinic-datepicker .react-datepicker__day {
+  border-radius: 9999px;
+  color: #132B3B;
+}
+.clinic-datepicker .react-datepicker__day:hover {
+  background-color: #F4F7F9;
+}
+.clinic-datepicker .react-datepicker__day--selected,
+.clinic-datepicker .react-datepicker__day--keyboard-selected {
+  background-color: #1E8A82;
+  color: #ffffff;
+}
+.clinic-datepicker .react-datepicker__day--disabled {
+  color: #cbd5d9;
+}
+.clinic-datepicker .react-datepicker__navigation-icon::before {
+  border-color: #ffffff;
+}
+.clinic-datepicker .react-datepicker__triangle {
+  display: none;
+}
+
+.shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: #E7EEF2;
+}
+.shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0,
+    rgba(255, 255, 255, 0.65) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: shimmerSweep 1.6s infinite;
+}
+@keyframes shimmerSweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
