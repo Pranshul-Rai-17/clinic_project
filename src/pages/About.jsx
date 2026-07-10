@@ -18,55 +18,41 @@ import FeatureCard from '../components/FeatureCard.jsx'
 import Button from '../components/Button.jsx'
 import useDocumentMeta from '../hooks/useDocumentMeta.js'
 import { doctor } from '../data/clinicInfo.js'
+import { useLanguage } from "../context/LanguageContext";
+import { translations } from "../data/translations";
 
-const qualificationCards = [
-  {
-    icon: GraduationCap,
-    title: 'MBBS',
-    description: 'Bachelor of Medicine, Bachelor of Surgery — foundational medical degree.',
-  },
-  {
-    icon: GraduationCap,
-    title: 'MS',
-    description: 'Master of Surgery, building specialized surgical training and expertise.',
-  },
-  {
-    icon: GraduationCap,
-    title: 'M.Ch. (Urology)',
-    description: 'Magister Chirurgiae in Urology, completed at AIIMS, New Delhi.',
-  },
-]
-
-const expertiseCards = [
-  {
-    icon: Stethoscope,
-    title: 'Urologist',
-    description: 'Diagnosis and treatment of conditions affecting the kidneys, bladder, and urinary tract.',
-  },
-  {
-    icon: HeartPulse,
-    title: 'Andrologist',
-    description: "Specialized care for men's reproductive and urological health concerns.",
-  },
-  {
-    icon: Scissors,
-    title: 'Laparoscopic Surgeon',
-    description: 'Minimally invasive surgical techniques for faster recovery and precision.',
-  },
-  {
-    icon: Syringe,
-    title: 'Transplant Surgeon',
-    description: 'Surgical expertise in renal transplantation procedures.',
-  },
-]
+const qualificationIcons = [GraduationCap, GraduationCap, GraduationCap]
+const expertiseIcons = [Stethoscope, HeartPulse, Scissors, Syringe]
+const missionVisionIcons = [Target, Eye, HeartHandshake]
 
 export default function About() {
+  const { language } = useLanguage();
+  const t = translations[language];
+
   useDocumentMeta({
     title: 'About Dr. Pramod Kumar Rai',
     description:
       'MBBS, MS, M.Ch. (Urology) from AIIMS New Delhi. Urologist, andrologist, laparoscopic and transplant surgeon practicing at JLN Hospital, Sector 9, Bhilai.',
     path: '/about',
   })
+
+  const qualificationCards = t.qualificationCards.map((item, i) => ({
+    icon: qualificationIcons[i],
+    title: item.title,
+    description: item.description,
+  }))
+
+  const expertiseCards = t.expertiseCards.map((item, i) => ({
+    icon: expertiseIcons[i],
+    title: item.title,
+    description: item.description,
+  }))
+
+  const missionVisionCards = t.missionVisionCards.map((item, i) => ({
+    icon: missionVisionIcons[i],
+    title: item.title,
+    description: item.description,
+  }))
 
   return (
     <>
@@ -105,7 +91,7 @@ export default function About() {
           >
             <span className="eyebrow w-fit">
               <Cross size={13} strokeWidth={3} />
-              About the Doctor
+              {t.aboutTheDoctorEyebrow}
             </span>
 
             <h1 className="text-4xl sm:text-5xl lg:text-[3.1rem] font-display font-semibold leading-[1.12] text-clinic-navy">
@@ -113,21 +99,15 @@ export default function About() {
             </h1>
 
             <p className="text-base md:text-lg text-clinic-ink/70 leading-relaxed">
-              {doctor.name} is a qualified urologist, andrologist, laparoscopic
-              surgeon, and transplant surgeon, holding an MBBS, MS, and M.Ch. in
-              Urology from the All India Institute of Medical Sciences (AIIMS),
-              New Delhi.
+              {t.aboutBioPara1Template.replace('{name}', doctor.name)}
             </p>
             <p className="text-base md:text-lg text-clinic-ink/70 leading-relaxed">
-              He currently practices at Jawaharlal Nehru Hospital (JLN), Sector
-              9, Bhilai, where he provides specialized urological and
-              andrological care, including laparoscopic and transplant
-              surgery, to patients across the region.
+              {t.aboutBioPara2}
             </p>
 
             <div className="flex flex-wrap gap-4 pt-2">
               <Button as="a" href="/appointment" variant="primary" icon={CalendarCheck}>
-                Book Appointment
+                {t.bookAppointment}
               </Button>
             </div>
           </motion.div>
@@ -138,9 +118,9 @@ export default function About() {
       <section className="bg-white">
         <div className="container-clinic py-20 md:py-28">
           <SectionTitle
-            eyebrow="Academic Qualifications"
-            title="Trained at one of India's foremost medical institutes"
-            subtitle="A foundation built through formal medical and surgical training, culminating in specialized urological qualification at AIIMS, New Delhi."
+            eyebrow={t.academicQualificationsEyebrow}
+            title={t.aboutQualTitle}
+            subtitle={t.aboutQualSubtitle}
           />
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-14">
             {qualificationCards.map((item, i) => (
@@ -154,9 +134,9 @@ export default function About() {
       <section className="bg-clinic-fog">
         <div className="container-clinic py-20 md:py-28">
           <SectionTitle
-            eyebrow="Areas of Expertise"
-            title="Specialized across four disciplines of urological care"
-            subtitle="Each area reflects a distinct facet of practice, from general urology to advanced surgical procedures."
+            eyebrow={t.areasOfExpertise}
+            title={t.aboutExpertiseTitle}
+            subtitle={t.aboutExpertiseSubtitle}
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-14">
             {expertiseCards.map((item, i) => (
@@ -185,7 +165,7 @@ export default function About() {
             <div className="relative">
               <span className="eyebrow text-clinic-sky mb-2 inline-flex">
                 <Cross size={13} strokeWidth={3} />
-                Current Hospital
+                {t.currentHospitalTitle}
               </span>
               <h2 className="text-2xl md:text-3xl font-display font-semibold text-white mb-2">
                 {doctor.hospital.name}
@@ -203,28 +183,13 @@ export default function About() {
       <section className="bg-clinic-fog">
         <div className="container-clinic py-20 md:py-28">
           <SectionTitle
-            eyebrow="Guiding Principles"
-            title="What this practice stands for"
+            eyebrow={t.guidingPrinciplesEyebrow}
+            title={t.guidingPrinciplesTitle}
           />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-14">
-            <FeatureCard
-              index={0}
-              icon={Target}
-              title="Mission"
-              description="To provide accurate, timely, and specialized urological and andrological care, guided by sound clinical judgment at every step."
-            />
-            <FeatureCard
-              index={1}
-              icon={Eye}
-              title="Vision"
-              description="To be a dependable urological care provider for the Bhilai community, known for clarity, precision, and consistent standards of practice."
-            />
-            <FeatureCard
-              index={2}
-              icon={HeartHandshake}
-              title="Patient-Centered Care"
-              description="Every consultation is approached individually — listening first, explaining clearly, and involving the patient in each treatment decision."
-            />
+            {missionVisionCards.map((item, i) => (
+              <FeatureCard key={item.title} index={i} {...item} />
+            ))}
           </div>
         </div>
       </section>

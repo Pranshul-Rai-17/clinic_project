@@ -2,14 +2,20 @@ import { motion } from 'framer-motion'
 import { CalendarCheck, PhoneCall, Cross, Check } from 'lucide-react'
 import Button from './Button.jsx'
 import { doctor } from '../data/clinicInfo.js'
+import { useLanguage } from "../context/LanguageContext";
+import { translations } from "../data/translations";
 
-const trustBadges = [
-  doctor.qualificationsShort,
-  doctor.institute,
-  `JLN Hospital, ${doctor.hospital.location}`,
-]
 
 export default function HeroSection() {
+  const { language } = useLanguage();
+  const t = translations[language];
+
+  const trustBadges = [
+  t.qualification1,
+  t.qualification2,
+  t.qualification3,
+];
+
   return (
     <section className="relative overflow-hidden bg-clinic-fog">
       {/* signature background: oversized medical cross, faint, upper-right */}
@@ -28,19 +34,15 @@ export default function HeroSection() {
         >
           <span className="eyebrow w-fit">
             <Cross size={13} strokeWidth={3} />
-            Consultant Urologist &middot; Bhilai
+            {t.heroBadge}
           </span>
 
           <h1 className="text-4xl sm:text-5xl lg:text-[3.1rem] font-display font-semibold leading-[1.15] text-clinic-navy">
-            Comprehensive Urological Care in Bhilai
+            {t.heroTitle}
           </h1>
 
           <p className="text-base md:text-lg text-clinic-ink/70 leading-relaxed">
-            {doctor.name} provides consultation, diagnosis and treatment for
-            kidney, bladder, prostate, urinary tract and male reproductive
-            health conditions. Consultations are available at the private
-            clinic as well as Jawaharlal Nehru Hospital (JLN), Sector 9,
-            Bhilai.
+            {t.heroDescription} 
           </p>
 
           <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -54,7 +56,7 @@ export default function HeroSection() {
               icon={PhoneCall}
               iconPosition="left"
             >
-              Contact Clinic
+              {t.contactClinic}
             </Button>
           </div>
 

@@ -21,6 +21,8 @@ import SectionTitle from '../components/SectionTitle.jsx'
 import Button from '../components/Button.jsx'
 import useDocumentMeta from '../hooks/useDocumentMeta.js'
 import { doctor, clinic, timings } from '../data/clinicInfo.js'
+import { useLanguage } from "../context/LanguageContext";
+import { translations } from "../data/translations";
 
 const inputClass = (hasError) =>
   `w-full rounded-xl border bg-white px-4 py-3 text-sm md:text-base text-clinic-ink placeholder:text-clinic-ink/40 focus:outline-none focus:ring-2 focus:ring-clinic-teal/20 transition-colors ${
@@ -60,6 +62,9 @@ function InfoCard({ icon: Icon, title, index, children }) {
 const mapsQuery = encodeURIComponent(`${clinic.addressLines.join(', ')}`)
 
 export default function Contact() {
+  const { language } = useLanguage();
+  const t = translations[language];
+
   useDocumentMeta({
     title: 'Contact Us',
     description:
@@ -97,15 +102,15 @@ export default function Contact() {
         </div>
         <div className="container-clinic relative py-16 md:py-24">
           <SectionTitle
-            eyebrow="Get in Touch"
-            title="Reach the clinic directly"
-            subtitle="Call, message on WhatsApp, or send a note below — whichever is easiest for you."
+            eyebrow={t.getInTouchEyebrow}
+            title={t.contactTitle}
+            subtitle={t.contactSubtitle}
             align="left"
           />
 
           <div className="flex flex-wrap gap-4 mt-8">
             <Button as="a" href={`tel:${clinic.phone}`} variant="primary" icon={PhoneCall} iconPosition="left">
-              Call {clinic.phoneDisplay}
+              {t.callLabel} {clinic.phoneDisplay}
             </Button>
             <Button
               as="a"
@@ -116,7 +121,7 @@ export default function Contact() {
               icon={MessageCircle}
               iconPosition="left"
             >
-              Chat on WhatsApp
+              {t.chatWhatsapp}
             </Button>
           </div>
         </div>
@@ -132,28 +137,28 @@ export default function Contact() {
               {doctor.specializations.join(' • ')}
             </InfoCard>
 
-            <InfoCard icon={MapPin} title="Address" index={1}>
+            <InfoCard icon={MapPin} title={t.addressLabel} index={1}>
               {clinic.addressLines.map((line) => (
                 <span key={line} className="block">{line}</span>
               ))}
             </InfoCard>
 
-            <InfoCard icon={Phone} title="Phone" index={2}>
+            <InfoCard icon={Phone} title={t.phoneLabel} index={2}>
               <a href={`tel:${clinic.phone}`} className="hover:text-clinic-navy transition-colors">
                 {clinic.phoneDisplay}
               </a>
             </InfoCard>
 
-            <InfoCard icon={Building2} title="Current Hospital" index={3}>
+            <InfoCard icon={Building2} title={t.currentHospitalTitle} index={3}>
               {doctor.hospital.name}
               <br />
               {doctor.hospital.location}
             </InfoCard>
 
-            <InfoCard icon={Clock3} title="Clinic Timings" index={4}>
-              {timings.map((t) => (
-                <span key={t.days} className="block mb-1 last:mb-0">
-                  <span className="text-clinic-navy font-medium">{t.days}:</span> {t.slots.join(' & ')}
+            <InfoCard icon={Clock3} title={t.clinicTimingsLabel} index={4}>
+              {timings.map((tm) => (
+                <span key={tm.days} className="block mb-1 last:mb-0">
+                  <span className="text-clinic-navy font-medium">{tm.days}:</span> {tm.slots.join(' & ')}
                 </span>
               ))}
             </InfoCard>
@@ -191,13 +196,13 @@ export default function Contact() {
                     <CheckCircle2 size={32} className="text-clinic-teal" />
                   </motion.div>
                   <h3 className="text-xl font-display font-semibold text-clinic-navy mb-2">
-                    Message sent
+                    {t.messageSentTitle}
                   </h3>
                   <p className="text-clinic-ink/70 text-sm md:text-base mb-6">
-                    Thank you for reaching out. The clinic will get back to you shortly.
+                    {t.messageSentDesc}
                   </p>
                   <Button variant="outline" onClick={() => setSubmitted(false)}>
-                    Send another message
+                    {t.sendAnotherMessage}
                   </Button>
                 </motion.div>
               ) : (
@@ -214,14 +219,14 @@ export default function Contact() {
                   <div>
                     <label className={labelClass} htmlFor="name">
                       <User size={14} className="inline mr-1.5 -mt-0.5" />
-                      Full Name
+                      {t.fullNameLabel}
                     </label>
                     <input
                       id="name"
                       type="text"
-                      placeholder="Your name"
+                      placeholder={t.yourNamePlaceholder}
                       className={inputClass(errors.name)}
-                      {...register('name', { required: 'Please enter your name' })}
+                      {...register('name', { required: t.enterYourName })}
                     />
                     <FieldError message={errors.name?.message} />
                   </div>
@@ -229,18 +234,18 @@ export default function Contact() {
                   <div>
                     <label className={labelClass} htmlFor="phone">
                       <Phone size={14} className="inline mr-1.5 -mt-0.5" />
-                      Mobile Number
+                      {t.mobileNumberLabel}
                     </label>
                     <input
                       id="phone"
                       type="tel"
-                      placeholder="10-digit mobile number"
+                      placeholder={t.mobilePlaceholder}
                       className={inputClass(errors.phone)}
                       {...register('phone', {
-                        required: 'Mobile number is required',
+                        required: t.mobileRequired,
                         pattern: {
                           value: /^[6-9]\d{9}$/,
-                          message: 'Enter a valid 10-digit Indian mobile number',
+                          message: t.mobileInvalid,
                         },
                       })}
                     />
@@ -250,17 +255,17 @@ export default function Contact() {
                   <div>
                     <label className={labelClass} htmlFor="email">
                       <Mail size={14} className="inline mr-1.5 -mt-0.5" />
-                      Email <span className="text-clinic-ink/40 font-normal">(optional)</span>
+                      {t.emailLabel} <span className="text-clinic-ink/40 font-normal">{t.optionalLabel}</span>
                     </label>
                     <input
                       id="email"
                       type="email"
-                      placeholder="you@example.com"
+                      placeholder={t.emailPlaceholder}
                       className={inputClass(errors.email)}
                       {...register('email', {
                         pattern: {
                           value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                          message: 'Enter a valid email address',
+                          message: t.emailInvalid,
                         },
                       })}
                     />
@@ -269,16 +274,16 @@ export default function Contact() {
 
                   <div>
                     <label className={labelClass} htmlFor="message">
-                      Message
+                      {t.messageLabel}
                     </label>
                     <textarea
                       id="message"
                       rows={4}
-                      placeholder="How can we help?"
+                      placeholder={t.messagePlaceholder}
                       className={`${inputClass(errors.message)} resize-none`}
                       {...register('message', {
-                        required: 'Please write a short message',
-                        minLength: { value: 5, message: 'Please add a little more detail' },
+                        required: t.messageRequired,
+                        minLength: { value: 5, message: t.moreDetailRequired },
                       })}
                     />
                     <FieldError message={errors.message?.message} />
@@ -291,7 +296,7 @@ export default function Contact() {
                     icon={submitting ? Loader2 : Send}
                     className={`w-full mt-2 ${submitting ? '[&_svg]:animate-spin' : ''}`}
                   >
-                    {submitting ? 'Sending…' : 'Send Message'}
+                    {submitting ? t.sending : t.sendMessage}
                   </Button>
                 </motion.form>
               )}
@@ -324,9 +329,9 @@ export default function Contact() {
                 <MapPin size={20} />
               </span>
               <div className="text-sm leading-relaxed">
-                <p className="font-label font-semibold mb-1">Finding the clinic</p>
+                <p className="font-label font-semibold mb-1">{t.findingClinicLabel}</p>
                 <p className="text-white/75">
-                  {clinic.addressLines.join(', ')} — look for the clinic signage near the Talpuri A Block main road.
+                  {clinic.addressLines.join(', ')} {t.findingClinicDescSuffix}
                 </p>
               </div>
             </div>

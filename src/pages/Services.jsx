@@ -17,71 +17,23 @@ import {
 import SectionTitle from '../components/SectionTitle.jsx'
 import Button from '../components/Button.jsx'
 import useDocumentMeta from '../hooks/useDocumentMeta.js'
+import { useLanguage } from "../context/LanguageContext";
+import { translations } from "../data/translations";
 
-const fullServices = [
-  {
-    icon: Gem,
-    title: 'Kidney Stone Treatment',
-    description:
-      'Diagnosis and management of renal and ureteric stones, from medical therapy to advanced stone-removal procedures.',
-  },
-  {
-    icon: Thermometer,
-    title: 'Urinary Tract Infection (UTI)',
-    description:
-      'Assessment and treatment of recurrent and acute urinary tract infections in men, women, and children.',
-  },
-  {
-    icon: UserRound,
-    title: 'Prostate Disorders',
-    description:
-      'Evaluation and treatment of BPH, prostatitis, and other prostate concerns affecting urinary comfort.',
-  },
-  {
-    icon: Baby,
-    title: 'Male Infertility',
-    description:
-      'Andrological evaluation and treatment planning for men experiencing fertility concerns.',
-  },
-  {
-    icon: Zap,
-    title: 'Erectile Dysfunction',
-    description:
-      'Confidential consultation and evidence-based treatment for erectile and sexual health concerns.',
-  },
-  {
-    icon: Droplets,
-    title: 'Urinary Incontinence',
-    description:
-      'Diagnosis and management of urinary leakage and bladder control conditions.',
-  },
-  {
-    icon: TestTube,
-    title: 'Blood in Urine (Hematuria)',
-    description:
-      'Investigation of hematuria to identify and treat the underlying urological cause.',
-  },
-  {
-    icon: Activity,
-    title: 'Kidney & Bladder Diseases',
-    description:
-      'Comprehensive care for a range of structural and functional kidney and bladder conditions.',
-  },
-  {
-    icon: Stethoscope,
-    title: 'General Urology Consultation',
-    description:
-      'A thorough consultation for any urological symptom or concern, with clear next steps.',
-  },
-  {
-    icon: ClipboardCheck,
-    title: 'Follow-up Consultation',
-    description:
-      'Continued monitoring and treatment review for patients already under care.',
-  },
+const fullServiceIcons = [
+  Gem,
+  Thermometer,
+  UserRound,
+  Baby,
+  Zap,
+  Droplets,
+  TestTube,
+  Activity,
+  Stethoscope,
+  ClipboardCheck,
 ]
 
-function ServiceCard({ icon: Icon, title, description, index }) {
+function ServiceCard({ icon: Icon, title, description, index, bookAppointmentLabel }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 24 }}
@@ -111,19 +63,28 @@ function ServiceCard({ icon: Icon, title, description, index }) {
         icon={ArrowRight}
         className="!py-2.5 !px-5 text-sm w-fit group-hover:!border-clinic-navy/60"
       >
-        Book Appointment
+        {bookAppointmentLabel}
       </Button>
     </motion.div>
   )
 }
 
 export default function Services() {
+  const { language } = useLanguage();
+  const t = translations[language];
+
   useDocumentMeta({
     title: 'Urology Services',
     description:
       'Kidney stones, UTIs, prostate disorders, male infertility, erectile dysfunction, incontinence, hematuria, and general urology consultations in Bhilai.',
     path: '/services',
   })
+
+  const fullServices = t.fullServices.map((service, i) => ({
+    icon: fullServiceIcons[i],
+    title: service.title,
+    description: service.description,
+  }))
 
   return (
     <>
@@ -134,9 +95,9 @@ export default function Services() {
         </div>
         <div className="container-clinic relative py-16 md:py-24">
           <SectionTitle
-            eyebrow="Areas of Practice"
-            title="Urological care, organized around what brings patients in"
-            subtitle="Ten focused areas of practice, from routine consultation to specialized surgical concerns — each explained plainly, with a clear next step."
+            eyebrow={t.areasOfPracticeEyebrow}
+            title={t.servicesPageTitle}
+            subtitle={t.servicesPageSubtitle}
             align="left"
           />
         </div>
@@ -147,7 +108,7 @@ export default function Services() {
         <div className="container-clinic py-20 md:py-28">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {fullServices.map((service, i) => (
-              <ServiceCard key={service.title} index={i} {...service} />
+              <ServiceCard key={service.title} index={i} bookAppointmentLabel={t.bookAppointment} {...service} />
             ))}
           </div>
         </div>
@@ -168,15 +129,15 @@ export default function Services() {
             </div>
             <div className="relative">
               <h2 className="text-2xl md:text-3xl font-display font-semibold text-white mb-2">
-                Not sure which service fits your symptoms?
+                {t.notSureServiceHeading}
               </h2>
               <p className="text-white/75 text-base md:text-lg">
-                A general consultation is the simplest way to find out.
+                {t.notSureServiceDesc}
               </p>
             </div>
             <div className="relative">
               <Button as="a" href="/appointment" variant="ghostLight" icon={CalendarCheck}>
-                Book Appointment
+                {t.bookAppointment}
               </Button>
             </div>
           </motion.div>

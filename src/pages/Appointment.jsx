@@ -19,6 +19,7 @@ import {
   ShieldCheck,
   CalendarCheck,
   ClipboardList,
+  ChevronDown,
   Cross,
 } from 'lucide-react'
 import SectionTitle from '../components/SectionTitle.jsx'
@@ -27,11 +28,61 @@ import Modal from '../components/Modal.jsx'
 import Skeleton from '../components/Skeleton.jsx'
 import useDocumentMeta from '../hooks/useDocumentMeta.js'
 import { clinic, timings } from '../data/clinicInfo.js'
+import { useLanguage } from "../context/LanguageContext";
+import { translations } from "../data/translations";
 
 const STORAGE_KEY = 'drRaiAppointments'
 
 const weekdaySlots = ['7:30 AM', '8:00 AM', '8:30 AM', '8:00 PM', '8:30 PM', '9:00 PM']
 const sundaySlots = ['8:00 AM', '8:30 AM', '9:00 AM', '9:30 AM', '10:00 AM']
+
+// Stable keys for the "Reason for Visit" options, in the same order as
+// t.reasonOptions (the translated labels). The last key always maps to
+// the free-text "Other" option.
+const REASON_KEYS = [
+  'kidneyStone',
+  'uti',
+  'prostateProblems',
+  'bloodInUrine',
+  'difficultyUrinating',
+  'kidneyPain',
+  'frequentUrination',
+  'burningUrination',
+  'maleInfertility',
+  'erectileDysfunction',
+  'followUp',
+  'generalConsultation',
+  'other',
+]
+const OTHER_REASON_KEY = 'other'
+const MAX_REASON_WORDS = 200
+
+function countWords(text) {
+  const trimmed = text.trim()
+  return trimmed === '' ? 0 : trimmed.split(/\s+/).length
+}
+
+function formatAppointmentDate(dateStr, locale, withTime = false) {
+  const opts = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }
+  if (withTime) {
+    opts.hour = 'numeric'
+    opts.minute = '2-digit'
+  }
+  return new Date(dateStr).toLocaleString(locale, opts)
+}
+
+function DetailRow({ label, value, full = false }) {
+  return (
+    <div className={full ? 'sm:col-span-2' : ''}>
+      <p className="text-xs font-label font-medium uppercase tracking-wide text-clinic-ink/45 mb-1">
+        {label}
+      </p>
+      <p className="text-sm text-clinic-ink/80 leading-relaxed whitespace-pre-wrap break-words">
+        {value}
+      </p>
+    </div>
+  )
+}
 
 const inputClass = (hasError) =>
   `w-full rounded-xl border bg-white px-4 py-3 text-sm md:text-base text-clinic-ink placeholder:text-clinic-ink/40 focus:outline-none focus:ring-2 focus:ring-clinic-teal/20 transition-colors ${
@@ -75,6 +126,9 @@ function saveAppointments(list) {
 }
 
 export default function Appointment() {
+  const { language } = useLanguage();
+  const t = translations[language];
+
   useDocumentMeta({
     title: 'Book an Appointment',
     description:
@@ -100,7 +154,8 @@ export default function Appointment() {
       email: '',
       date: null,
       slot: '',
-      reason: '',
+      reasonType: '',
+      reasonOther: '',
       existingPatient: 'No',
     },
   })
@@ -109,23 +164,44 @@ export default function Appointment() {
   const [showSuccess, setShowSuccess] = useState(false)
   const [history, setHistory] = useState([])
   const [loadingHistory, setLoadingHistory] = useState(true)
+  const [expandedId, setExpandedId] = useState(null)
 
   const selectedDate = watch('date')
   const isSunday = selectedDate ? selectedDate.getDay() === 0 : false
   const slotOptions = isSunday ? sundaySlots : weekdaySlots
   const tomorrow = getTomorrow()
 
+  const reasonType = watch('reasonType')
+  const reasonOtherValue = watch('reasonOther') || ''
+  const isOtherReason = reasonType === OTHER_REASON_KEY
+  const reasonWordCount = countWords(reasonOtherValue)
+
+  const reasonTypeReg = register('reasonType', { required: t.reasonRequired })
+  const reasonOtherReg = register('reasonOther', {
+    validate: (value) => {
+      if (!isOtherReason) return true
+      if (!value || value.trim().length === 0) return t.reasonRequired
+      if (countWords(value) < 2) return t.moreDetailRequired
+      return true
+    },
+  })
+
   useEffect(() => {
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       setHistory(loadAppointments())
       setLoadingHistory(false)
     }, 650)
-    return () => clearTimeout(t)
+    return () => clearTimeout(timer)
   }, [])
 
   const onSubmit = async (data) => {
     setSubmitting(true)
     await new Promise((r) => setTimeout(r, 900))
+
+    const finalReason =
+      data.reasonType === OTHER_REASON_KEY
+        ? data.reasonOther.trim()
+        : t.reasonOptions[REASON_KEYS.indexOf(data.reasonType)]
 
     const entry = {
       id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
@@ -136,8 +212,9 @@ export default function Appointment() {
       email: data.email?.trim() || '',
       date: data.date.toISOString(),
       slot: data.slot,
-      reason: data.reason.trim(),
+      reason: finalReason,
       existingPatient: data.existingPatient,
+      status: 'Pending',
       createdAt: new Date().toISOString(),
     }
 
@@ -154,7 +231,8 @@ export default function Appointment() {
       email: '',
       date: null,
       slot: '',
-      reason: '',
+      reasonType: '',
+      reasonOther: '',
       existingPatient: 'No',
     })
   }
@@ -163,6 +241,11 @@ export default function Appointment() {
     const updated = history.filter((a) => a.id !== id)
     saveAppointments(updated)
     setHistory(updated)
+    setExpandedId((current) => (current === id ? null : current))
+  }
+
+  const toggleExpanded = (id) => {
+    setExpandedId((current) => (current === id ? null : id))
   }
 
   return (
@@ -174,9 +257,9 @@ export default function Appointment() {
         </div>
         <div className="container-clinic relative py-16 md:py-20">
           <SectionTitle
-            eyebrow="Book a Visit"
-            title="Schedule your appointment"
-            subtitle="Fill in a few details below. Our front desk will call to confirm your slot before your visit."
+            eyebrow={t.bookAVisitEyebrow}
+            title={t.scheduleAppointmentTitle}
+            subtitle={t.scheduleAppointmentSubtitle}
             align="left"
           />
         </div>
@@ -202,10 +285,10 @@ export default function Appointment() {
             </div>
 
             <h3 className="relative text-2xl font-display font-semibold mb-3">
-              We'll take it from here
+              {t.appointmentPanelHeading}
             </h3>
             <p className="relative text-white/75 text-sm md:text-base leading-relaxed mb-8">
-             Please complete the form below to book your appointment. Kindly visit the clinic at your selected date and time.
+              {t.appointmentPanelDesc}
             </p>
 
             <div className="relative h-px bg-white/15 mb-7" />
@@ -214,10 +297,10 @@ export default function Appointment() {
               <div className="flex items-start gap-3">
                 <Clock3 size={19} className="mt-0.5 shrink-0 text-clinic-sky" />
                 <div className="text-sm">
-                  <p className="font-label font-semibold text-white mb-1">Clinic Timings</p>
-                  {timings.map((t) => (
-                    <p key={t.days} className="text-white/70 leading-relaxed">
-                      <span className="text-white/90">{t.days}:</span> {t.slots.join(' & ')}
+                  <p className="font-label font-semibold text-white mb-1">{t.clinicTimingsLabel}</p>
+                  {timings.map((tm) => (
+                    <p key={tm.days} className="text-white/70 leading-relaxed">
+                      <span className="text-white/90">{tm.days}:</span> {tm.slots.join(' & ')}
                     </p>
                   ))}
                 </div>
@@ -233,8 +316,7 @@ export default function Appointment() {
               <div className="flex items-start gap-3 pt-1">
                 <ShieldCheck size={19} className="mt-0.5 shrink-0 text-clinic-sky" />
                 <p className="text-xs md:text-sm text-white/70 leading-relaxed">
-                  Your information is only used to confirm and manage your
-                  appointment.
+                  {t.appointmentPrivacyNote}
                 </p>
               </div>
             </div>
@@ -254,16 +336,16 @@ export default function Appointment() {
               <div className="sm:col-span-2">
                 <label className={labelClass} htmlFor="fullName">
                   <User size={14} className="inline mr-1.5 -mt-0.5" />
-                  Full Name
+                  {t.fullNameLabel}
                 </label>
                 <input
                   id="fullName"
                   type="text"
-                  placeholder="e.g. Ramesh Sahu"
+                  placeholder={t.fullNamePlaceholder}
                   className={inputClass(errors.fullName)}
                   {...register('fullName', {
-                    required: 'Full name is required',
-                    minLength: { value: 2, message: 'Name looks too short' },
+                    required: t.fullNameRequired,
+                    minLength: { value: 2, message: t.nameTooShort },
                   })}
                 />
                 <FieldError message={errors.fullName?.message} />
@@ -272,18 +354,18 @@ export default function Appointment() {
               <div>
                 <label className={labelClass} htmlFor="age">
                   <Hash size={14} className="inline mr-1.5 -mt-0.5" />
-                  Age
+                  {t.ageLabel}
                 </label>
                 <input
                   id="age"
                   type="number"
-                  placeholder="e.g. 45"
+                  placeholder={t.agePlaceholder}
                   className={inputClass(errors.age)}
                   {...register('age', {
-                    required: 'Age is required',
+                    required: t.ageRequired,
                     valueAsNumber: true,
-                    min: { value: 1, message: 'Age must be at least 1' },
-                    max: { value: 120, message: 'Age must be 120 or below' },
+                    min: { value: 1, message: t.ageMin },
+                    max: { value: 120, message: t.ageMax },
                   })}
                 />
                 <FieldError message={errors.age?.message} />
@@ -292,18 +374,18 @@ export default function Appointment() {
               <div>
                 <label className={labelClass} htmlFor="gender">
                   <Users size={14} className="inline mr-1.5 -mt-0.5" />
-                  Gender
+                  {t.genderLabel}
                 </label>
                 <select
                   id="gender"
                   className={inputClass(errors.gender)}
                   defaultValue=""
-                  {...register('gender', { required: 'Please select a gender' })}
+                  {...register('gender', { required: t.genderRequired })}
                 >
-                  <option value="" disabled>Select gender</option>
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                  <option value="Other">Other</option>
+                  <option value="" disabled>{t.selectGender}</option>
+                  <option value="Male">{t.male}</option>
+                  <option value="Female">{t.female}</option>
+                  <option value="Other">{t.other}</option>
                 </select>
                 <FieldError message={errors.gender?.message} />
               </div>
@@ -311,18 +393,18 @@ export default function Appointment() {
               <div>
                 <label className={labelClass} htmlFor="mobile">
                   <Phone size={14} className="inline mr-1.5 -mt-0.5" />
-                  Mobile Number
+                  {t.mobileNumberLabel}
                 </label>
                 <input
                   id="mobile"
                   type="tel"
-                  placeholder="10-digit mobile number"
+                  placeholder={t.mobilePlaceholder}
                   className={inputClass(errors.mobile)}
                   {...register('mobile', {
-                    required: 'Mobile number is required',
+                    required: t.mobileRequired,
                     pattern: {
                       value: /^[6-9]\d{9}$/,
-                      message: 'Enter a valid 10-digit Indian mobile number',
+                      message: t.mobileInvalid,
                     },
                   })}
                 />
@@ -332,17 +414,17 @@ export default function Appointment() {
               <div>
                 <label className={labelClass} htmlFor="email">
                   <Mail size={14} className="inline mr-1.5 -mt-0.5" />
-                  Email <span className="text-clinic-ink/40 font-normal">(optional)</span>
+                  {t.emailLabel} <span className="text-clinic-ink/40 font-normal">{t.optionalLabel}</span>
                 </label>
                 <input
                   id="email"
                   type="email"
-                  placeholder="you@example.com"
+                  placeholder={t.emailPlaceholder}
                   className={inputClass(errors.email)}
                   {...register('email', {
                     pattern: {
                       value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                      message: 'Enter a valid email address',
+                      message: t.emailInvalid,
                     },
                   })}
                 />
@@ -352,12 +434,12 @@ export default function Appointment() {
               <div>
                 <label className={labelClass} htmlFor="date">
                   <CalendarDays size={14} className="inline mr-1.5 -mt-0.5" />
-                  Appointment Date
+                  {t.appointmentDateLabel}
                 </label>
                 <Controller
                   control={control}
                   name="date"
-                  rules={{ required: 'Please select a date' }}
+                  rules={{ required: t.dateRequired }}
                   render={({ field }) => (
                     <div className="clinic-datepicker">
                       <DatePicker
@@ -368,7 +450,7 @@ export default function Appointment() {
                           setValue('slot', '')
                         }}
                         minDate={tomorrow}
-                        placeholderText="Select a future date"
+                        placeholderText={t.selectFutureDate}
                         dateFormat="EEE, d MMM yyyy"
                         className={inputClass(errors.date)}
                         wrapperClassName="w-full"
@@ -383,17 +465,17 @@ export default function Appointment() {
               <div>
                 <label className={labelClass} htmlFor="slot">
                   <Clock3 size={14} className="inline mr-1.5 -mt-0.5" />
-                  Preferred Time Slot
+                  {t.preferredTimeSlotLabel}
                 </label>
                 <select
                   id="slot"
                   className={inputClass(errors.slot)}
                   defaultValue=""
                   disabled={!selectedDate}
-                  {...register('slot', { required: 'Please choose a time slot' })}
+                  {...register('slot', { required: t.slotRequired })}
                 >
                   <option value="" disabled>
-                    {selectedDate ? 'Select a slot' : 'Select a date first'}
+                    {selectedDate ? t.selectSlot : t.selectDateFirst}
                   </option>
                   {slotOptions.map((slot) => (
                     <option key={slot} value={slot}>
@@ -405,27 +487,67 @@ export default function Appointment() {
               </div>
 
               <div className="sm:col-span-2">
-                <label className={labelClass} htmlFor="reason">
+                <label className={labelClass} htmlFor="reasonType">
                   <Stethoscope size={14} className="inline mr-1.5 -mt-0.5" />
-                  Reason for Visit
+                  {t.reasonForVisitLabel}
                 </label>
-                <textarea
-                  id="reason"
-                  rows={4}
-                  placeholder="Briefly describe your symptoms or concern"
-                  className={`${inputClass(errors.reason)} resize-none`}
-                  {...register('reason', {
-                    required: 'Please share a reason for your visit',
-                    minLength: { value: 5, message: 'Please add a little more detail' },
-                  })}
-                />
-                <FieldError message={errors.reason?.message} />
+                <select
+                  id="reasonType"
+                  className={inputClass(errors.reasonType)}
+                  defaultValue=""
+                  {...reasonTypeReg}
+                  onChange={(e) => {
+                    reasonTypeReg.onChange(e)
+                    if (e.target.value !== OTHER_REASON_KEY) {
+                      setValue('reasonOther', '', { shouldValidate: false })
+                    }
+                  }}
+                >
+                  <option value="" disabled>{t.selectReasonPlaceholder}</option>
+                  {REASON_KEYS.map((key, i) => (
+                    <option key={key} value={key}>
+                      {t.reasonOptions[i]}
+                    </option>
+                  ))}
+                </select>
+                <FieldError message={errors.reasonType?.message} />
+
+                {isOtherReason && (
+                  <div className="mt-4">
+                    <textarea
+                      id="reasonOther"
+                      rows={4}
+                      placeholder={t.reasonOtherPlaceholder}
+                      className={`${inputClass(errors.reasonOther)} resize-none`}
+                      {...reasonOtherReg}
+                      onChange={(e) => {
+                        const words = e.target.value.split(/\s+/).filter(Boolean)
+                        if (words.length > MAX_REASON_WORDS) {
+                          e.target.value = words.slice(0, MAX_REASON_WORDS).join(' ')
+                        }
+                        reasonOtherReg.onChange(e)
+                      }}
+                    />
+                    <div className="flex justify-end mt-1.5">
+                      <span
+                        className={`text-xs font-label ${
+                          reasonWordCount >= MAX_REASON_WORDS ? 'text-red-500' : 'text-clinic-ink/50'
+                        }`}
+                      >
+                        {t.wordsCounterTemplate
+                          .replace('{count}', reasonWordCount)
+                          .replace('{max}', MAX_REASON_WORDS)}
+                      </span>
+                    </div>
+                    <FieldError message={errors.reasonOther?.message} />
+                  </div>
+                )}
               </div>
 
               <div className="sm:col-span-2">
                 <span className={labelClass}>
                   <UserCheck size={14} className="inline mr-1.5 -mt-0.5" />
-                  Existing Patient?
+                  {t.existingPatientLabel}
                 </span>
                 <div className="flex gap-6 mt-1">
                   {['Yes', 'No'].map((opt) => (
@@ -436,7 +558,7 @@ export default function Appointment() {
                         className="w-4 h-4 accent-clinic-teal"
                         {...register('existingPatient', { required: true })}
                       />
-                      {opt}
+                      {opt === 'Yes' ? t.yes : t.no}
                     </label>
                   ))}
                 </div>
@@ -450,7 +572,7 @@ export default function Appointment() {
               icon={submitting ? Loader2 : CalendarCheck}
               className={`w-full mt-8 ${submitting ? '[&_svg]:animate-spin' : ''}`}
             >
-              {submitting ? 'Submitting…' : 'Submit Appointment Request'}
+              {submitting ? t.submitting : t.submitAppointmentRequest}
             </Button>
           </motion.form>
         </div>
@@ -460,9 +582,9 @@ export default function Appointment() {
       <section className="bg-clinic-fog">
         <div className="container-clinic py-16 md:py-24">
           <SectionTitle
-            eyebrow="Saved on This Device"
-            title="Appointment History"
-            subtitle="Requests submitted from this browser are listed below. You can remove any entry you no longer need."
+            eyebrow={t.savedOnDeviceEyebrow}
+            title={t.appointmentHistoryTitle}
+            subtitle={t.appointmentHistorySubtitle}
             align="left"
           />
 
@@ -481,75 +603,121 @@ export default function Appointment() {
               <div className="sm:col-span-2 lg:col-span-3 rounded-clinic bg-white border border-dashed border-clinic-mist p-10 text-center">
                 <ClipboardList size={30} className="mx-auto text-clinic-ink/30 mb-3" />
                 <p className="text-clinic-ink/60 text-sm md:text-base">
-                  No appointments yet — book your first one above.
+                  {t.noAppointmentsYet}
                 </p>
               </div>
             )}
 
             <AnimatePresence>
               {!loadingHistory &&
-                history.map((a, i) => (
-                  <motion.div
-                    key={a.id}
-                    layout
-                    initial={{ opacity: 0, y: 18 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.35, delay: i * 0.05, ease: 'easeOut' }}
-                    className="relative rounded-clinic bg-white border border-clinic-mist p-6 shadow-card hover:shadow-floating transition-shadow duration-300"
-                  >
-                    <button
-                      onClick={() => deleteAppointment(a.id)}
-                      aria-label="Delete appointment"
-                      className="absolute top-4 right-4 text-clinic-ink/30 hover:text-red-500 transition-colors"
+                history.map((a, i) => {
+                  const isExpanded = expandedId === a.id
+                  const locale = language === 'hi' ? 'hi-IN' : 'en-IN'
+                  return (
+                    <motion.div
+                      key={a.id}
+                      layout
+                      initial={{ opacity: 0, y: 18 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.95 }}
+                      whileHover={{ y: -4 }}
+                      transition={{ duration: 0.35, delay: i * 0.05, ease: 'easeOut' }}
+                      role="button"
+                      tabIndex={0}
+                      aria-expanded={isExpanded}
+                      onClick={() => toggleExpanded(a.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          toggleExpanded(a.id)
+                        }
+                      }}
+                      className="relative rounded-clinic bg-white border border-clinic-mist p-6 shadow-card hover:shadow-floating transition-shadow duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-clinic-teal focus-visible:outline-offset-2"
+                      aria-label={isExpanded ? t.hideDetailsLabel : t.viewDetailsLabel}
                     >
-                      <Trash2 size={17} />
-                    </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          deleteAppointment(a.id)
+                        }}
+                        aria-label="Delete appointment"
+                        className="absolute top-4 right-4 z-10 text-clinic-ink/30 hover:text-red-500 transition-colors"
+                      >
+                        <Trash2 size={17} />
+                      </button>
 
-                    <p className="font-display font-semibold text-clinic-navy pr-6">
-                      {a.fullName}
-                    </p>
-                    <p className="text-xs text-clinic-ink/50 mb-3">
-                      {a.age} yrs &middot; {a.gender}
-                    </p>
+                      <motion.span
+                        aria-hidden="true"
+                        animate={{ rotate: isExpanded ? 180 : 0 }}
+                        transition={{ duration: 0.25, ease: 'easeOut' }}
+                        className="absolute top-4 right-11 text-clinic-ink/40"
+                      >
+                        <ChevronDown size={18} />
+                      </motion.span>
 
-                    <div className="flex items-center gap-2 text-sm text-clinic-ink/75 mb-1.5">
-                      <CalendarDays size={15} className="text-clinic-teal shrink-0" />
-                      {new Date(a.date).toLocaleDateString('en-IN', {
-                        weekday: 'short',
-                        day: 'numeric',
-                        month: 'short',
-                        year: 'numeric',
-                      })}
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-clinic-ink/75 mb-3">
-                      <Clock3 size={15} className="text-clinic-teal shrink-0" />
-                      {a.slot}
-                    </div>
+                      <p className="font-display font-semibold text-clinic-navy pr-16">
+                        {a.fullName}
+                      </p>
 
-                    <p className="text-sm text-clinic-ink/70 leading-relaxed mb-4 line-clamp-2">
-                      {a.reason}
-                    </p>
+                      <div className="flex items-center gap-2 text-sm text-clinic-ink/75 mt-2 mb-1.5">
+                        <CalendarDays size={15} className="text-clinic-teal shrink-0" />
+                        {formatAppointmentDate(a.date, locale)}
+                      </div>
+                      <div className="flex items-center gap-2 text-sm text-clinic-ink/75 mb-4">
+                        <Clock3 size={15} className="text-clinic-teal shrink-0" />
+                        {a.slot}
+                      </div>
 
-                    <span
-                      className={`inline-flex items-center gap-1.5 text-xs font-label font-semibold px-3 py-1 rounded-full ${
-                        a.existingPatient === 'Yes'
-                          ? 'bg-clinic-teal/10 text-clinic-teal'
-                          : 'bg-clinic-fog text-clinic-ink/60'
-                      }`}
-                    >
-                      <UserCheck size={12} />
-                      {a.existingPatient === 'Yes' ? 'Existing Patient' : 'New Patient'}
-                    </span>
-                  </motion.div>
-                ))}
+                      <span className="inline-flex items-center gap-1.5 text-xs font-label font-semibold px-3 py-1 rounded-full bg-clinic-fog text-clinic-ink/70">
+                        <span className="w-1.5 h-1.5 rounded-full bg-clinic-teal" />
+                        {a.status || t.statusPending}
+                      </span>
+
+                      <AnimatePresence initial={false}>
+                        {isExpanded && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.3, ease: 'easeInOut' }}
+                            className="overflow-hidden"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <div className="mt-4 pt-4 border-t border-clinic-mist grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+                              <DetailRow label={t.patientNameLabel} value={a.fullName} />
+                              <DetailRow label={t.ageLabel} value={`${a.age} ${t.yearsAbbrev}`} />
+                              <DetailRow label={t.genderLabel} value={a.gender} />
+                              <DetailRow label={t.phoneNumberLabel} value={a.mobile} />
+                              {a.email && <DetailRow label={t.emailLabel} value={a.email} />}
+                              <DetailRow label={t.appointmentDateLabel} value={formatAppointmentDate(a.date, locale)} />
+                              <DetailRow label={t.preferredTimeLabel} value={a.slot} />
+                              <DetailRow
+                                label={t.existingPatientDetailLabel}
+                                value={a.existingPatient === 'Yes' ? t.yes : t.no}
+                              />
+                              <DetailRow label={t.reasonForVisitLabel} value={a.reason} full />
+                              <DetailRow label={t.statusLabel} value={a.status || t.statusPending} />
+                              {a.createdAt && (
+                                <DetailRow
+                                  label={t.dateSubmittedLabel}
+                                  value={formatAppointmentDate(a.createdAt, locale, true)}
+                                  full
+                                />
+                              )}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </motion.div>
+                  )
+                })}
             </AnimatePresence>
           </div>
         </div>
       </section>
 
-      <Modal open={showSuccess} onClose={() => setShowSuccess(false)} title="Appointment Submitted Successfully">
-        Thank you for choosing {clinic.name.split('—')[0].trim()}. 
+      <Modal open={showSuccess} onClose={() => setShowSuccess(false)} title={t.appointmentSuccessTitle}>
+        {t.thankYouForChoosingTemplate.replace('{name}', clinic.name.split('—')[0].trim())}
       </Modal>
     </>
   )

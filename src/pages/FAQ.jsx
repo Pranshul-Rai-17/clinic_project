@@ -4,9 +4,14 @@ import SectionTitle from '../components/SectionTitle.jsx'
 import Accordion from '../components/Accordion.jsx'
 import Button from '../components/Button.jsx'
 import useDocumentMeta from '../hooks/useDocumentMeta.js'
-import { clinic, faqs } from '../data/clinicInfo.js'
+import { clinic } from '../data/clinicInfo.js'
+import { useLanguage } from "../context/LanguageContext";
+import { translations } from "../data/translations";
 
 export default function FAQ() {
+  const { language } = useLanguage();
+  const t = translations[language];
+
   useDocumentMeta({
     title: 'Frequently Asked Questions',
     description:
@@ -22,9 +27,9 @@ export default function FAQ() {
         </div>
         <div className="container-clinic relative py-16 md:py-24">
           <SectionTitle
-            eyebrow="Frequently Asked Questions"
-            title="Answers before you visit"
-            subtitle="Common questions from patients, answered plainly. Still unsure about something? Reach out directly and we'll help."
+            eyebrow={t.faqTitle}
+            title={t.faqPageTitle}
+            subtitle={t.faqPageSubtitle}
             align="left"
           />
         </div>
@@ -32,7 +37,7 @@ export default function FAQ() {
 
       <section className="bg-white">
         <div className="container-clinic py-16 md:py-24 max-w-3xl">
-          <Accordion items={faqs} defaultOpenIndex={0} />
+          <Accordion items={t.faqs} defaultOpenIndex={0} />
         </div>
       </section>
 
@@ -50,15 +55,15 @@ export default function FAQ() {
             </div>
             <div className="relative">
               <h2 className="text-2xl md:text-3xl font-display font-semibold text-white mb-2">
-                Still have a question?
+                {t.stillHaveQuestionHeading}
               </h2>
               <p className="text-white/75 text-base md:text-lg">
-                Reach out directly — we're happy to help before you book.
+                {t.stillHaveQuestionDesc}
               </p>
             </div>
             <div className="relative flex flex-wrap gap-4 justify-center">
               <Button as="a" href="/appointment" variant="ghostLight" icon={CalendarCheck}>
-                Book Appointment
+                {t.bookAppointment}
               </Button>
               <Button
                 as="a"

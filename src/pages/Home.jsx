@@ -13,6 +13,7 @@ import {
   CalendarCheck,
   Cross,
   ArrowRight,
+  ExternalLink,
 } from 'lucide-react'
 import HeroSection from '../components/HeroSection.jsx'
 import SectionTitle from '../components/SectionTitle.jsx'
@@ -20,40 +21,47 @@ import FeatureCard from '../components/FeatureCard.jsx'
 import Button from '../components/Button.jsx'
 import Accordion from '../components/Accordion.jsx'
 import useDocumentMeta from '../hooks/useDocumentMeta.js'
-import { doctor, clinic, timings, services, faqs, beforeVisitTips } from '../data/clinicInfo.js'
+import { doctor, clinic, timings } from '../data/clinicInfo.js'
+import { useLanguage } from "../context/LanguageContext";
+import { translations } from "../data/translations";
 
-const clinicInfoCards = [
-  {
-    icon: MapPin,
-    title: 'Clinic Address',
-    lines: clinic.addressLines,
-  },
-  {
-    icon: Phone,
-    title: 'Appointment Contact',
-    lines: [clinic.phoneDisplay],
-  },
-  {
-    icon: Building2,
-    title: 'Current Hospital',
-    lines: [doctor.hospital.name, doctor.hospital.location],
-  },
-  {
-    icon: Clock3,
-    title: 'Consultation Hours',
-    lines: timings.flatMap((t) => [t.days, ...t.slots]),
-  },
-]
+const clinicInfoIcons = [MapPin, Phone, Building2, Clock3]
 
 const beforeVisitIcons = [FileText, ScanLine, Pill, Timer, PhoneCall, Smartphone]
 
 export default function Home() {
+  const { language } = useLanguage();
+  const t = translations[language];
+
   useDocumentMeta({
     title: 'Urology Clinic in Bhilai',
     description:
       'Dr. Pramod Kumar Rai — consultant urologist, andrologist, and laparoscopic surgeon in Bhilai, Chhattisgarh. Consultation, diagnosis, and treatment information, and appointment booking.',
     path: '/',
   })
+
+  const clinicInfoCards = [
+    {
+      icon: clinicInfoIcons[0],
+      title: t.clinicAddressTitle,
+      lines: clinic.addressLines,
+    },
+    {
+      icon: clinicInfoIcons[1],
+      title: t.appointmentContactTitle,
+      lines: [clinic.phoneDisplay],
+    },
+    {
+      icon: clinicInfoIcons[2],
+      title: t.currentHospitalTitle,
+      lines: [doctor.hospital.name, doctor.hospital.location],
+    },
+    {
+      icon: clinicInfoIcons[3],
+      title: t.consultationHoursTitle,
+      lines: timings.flatMap((tm) => [tm.days, ...tm.slots]),
+    },
+  ]
 
   return (
     <>
@@ -71,20 +79,16 @@ export default function Home() {
           >
             <span className="eyebrow w-fit">
               <Cross size={13} strokeWidth={3} />
-              About the Doctor
+              {t.aboutTheDoctorEyebrow}
             </span>
             <h2 className="text-3xl md:text-4xl font-display font-semibold text-clinic-navy leading-tight">
-              About {doctor.name}
+              {t.aboutHeadingTemplate.replace('{name}', doctor.name)}
             </h2>
             <p className="text-base md:text-lg text-clinic-ink/70 leading-relaxed">
-              {doctor.name} holds an MBBS, MS, and M.Ch. in Urology from the
-              All India Institute of Medical Sciences (AIIMS), New Delhi. He
-              practices as a urologist, andrologist, laparoscopic surgeon, and
-              transplant surgeon, currently based at Jawaharlal Nehru Hospital
-              (JLN), Sector 9, Bhilai, in addition to the private clinic.
+              {t.homeAboutBio}
             </p>
             <Button as="a" href="/about" variant="outline" icon={ArrowRight} className="w-fit">
-              Read Full Profile
+              {t.readFullProfile}
             </Button>
           </motion.div>
 
@@ -96,7 +100,7 @@ export default function Home() {
             className="rounded-clinic bg-clinic-fog border border-clinic-mist p-7 md:p-8"
           >
             <h3 className="text-sm font-label font-semibold tracking-[0.1em] uppercase text-clinic-teal mb-4">
-              Qualifications
+              {t.qualificationsHeading}
             </h3>
             <ul className="flex flex-col gap-2.5 mb-6">
               {doctor.qualifications.map((q) => (
@@ -108,7 +112,7 @@ export default function Home() {
             </ul>
 
             <h3 className="text-sm font-label font-semibold tracking-[0.1em] uppercase text-clinic-teal mb-4">
-              Areas of Expertise
+              {t.areasOfExpertise}
             </h3>
             <div className="flex flex-wrap gap-2">
               {doctor.specializations.map((s) => (
@@ -128,12 +132,12 @@ export default function Home() {
       <section className="bg-clinic-fog">
         <div className="container-clinic py-20 md:py-28">
           <SectionTitle
-            eyebrow="Areas of Practice"
-            title="Conditions treated at this clinic"
-            subtitle="An overview of the urological and andrological conditions evaluated and treated here. See all services for details."
+            eyebrow={t.areasOfPracticeEyebrow}
+            title={t.homeServicesTitle}
+            subtitle={t.homeServicesSubtitle}
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-14">
-            {services.map((service, i) => (
+            {t.homeServices.map((service, i) => (
               <FeatureCard
                 key={service.title}
                 index={i}
@@ -145,7 +149,7 @@ export default function Home() {
           </div>
           <div className="flex justify-center mt-12">
             <Button as="a" href="/services" variant="outline">
-              View All Services
+              {t.viewAllServices}
             </Button>
           </div>
         </div>
@@ -155,9 +159,9 @@ export default function Home() {
       <section className="bg-white">
         <div className="container-clinic py-20 md:py-28">
           <SectionTitle
-            eyebrow="Plan Your Visit"
-            title="Clinic Information"
-            subtitle="Everything you need to know to reach the clinic and plan your visit."
+            eyebrow={t.planYourVisitEyebrow}
+            title={t.clinicInformationTitle}
+            subtitle={t.clinicInformationSubtitle}
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-14">
             {clinicInfoCards.map((card, i) => (
@@ -195,12 +199,12 @@ export default function Home() {
       <section className="bg-clinic-fog">
         <div className="container-clinic py-20 md:py-28">
           <SectionTitle
-            eyebrow="Preparation"
-            title="Before Your Visit"
-            subtitle="A few simple steps to help your consultation go smoothly."
+            eyebrow={t.preparationEyebrow}
+            title={t.beforeYourVisitTitle}
+            subtitle={t.beforeYourVisitSubtitle}
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-14">
-            {beforeVisitTips.map((tip, i) => {
+            {t.beforeVisitTips.map((tip, i) => {
               const Icon = beforeVisitIcons[i % beforeVisitIcons.length]
               return (
                 <motion.div
@@ -229,16 +233,16 @@ export default function Home() {
       <section className="bg-white">
         <div className="container-clinic py-20 md:py-28">
           <SectionTitle
-            eyebrow="Common Questions"
-            title="Frequently Asked Questions"
-            subtitle="A few things patients often ask before their first appointment."
+            eyebrow={t.commonQuestionsEyebrow}
+            title={t.faqTitle}
+            subtitle={t.homeFaqSubtitle}
           />
           <div className="max-w-3xl mx-auto mt-14">
-            <Accordion items={faqs.slice(0, 4)} />
+            <Accordion items={t.faqs.slice(0, 4)} />
           </div>
           <div className="flex justify-center mt-10">
             <Button as="a" href="/faq" variant="outline">
-              View All FAQs
+              {t.viewAllFaqs}
             </Button>
           </div>
         </div>
@@ -260,15 +264,14 @@ export default function Home() {
 
             <div className="relative">
               <h2 className="text-3xl md:text-4xl font-display font-semibold text-white leading-tight mb-4">
-                Book a Consultation
+                {t.bookConsultationHeading}
               </h2>
               <p className="text-white/75 text-base md:text-lg mb-8 max-w-lg">
-                Appointments can be booked online, or by contacting the clinic
-                directly during consultation hours.
+                {t.bookConsultationDesc}
               </p>
               <div className="flex flex-wrap gap-4">
                 <Button as="a" href="/appointment" variant="ghostLight" icon={CalendarCheck}>
-                  Book Appointment
+                  {t.bookAppointment}
                 </Button>
                 <Button
                   as="a"
@@ -291,17 +294,71 @@ export default function Home() {
               </div>
               <div className="h-px bg-white/15 mb-5" />
               <ul className="space-y-3">
-                {timings.map((t) => (
-                  <li key={t.days} className="flex items-start gap-3 text-sm">
+                {timings.map((tm) => (
+                  <li key={tm.days} className="flex items-start gap-3 text-sm">
                     <Clock3 size={19} className="mt-0.5 shrink-0 text-clinic-sky" />
                     <span>
-                      <span className="block font-medium text-white">{t.days}</span>
-                      <span className="text-white/65">{t.slots.join(' & ')}</span>
+                      <span className="block font-medium text-white">{tm.days}</span>
+                      <span className="text-white/65">{tm.slots.join(' & ')}</span>
                     </span>
                   </li>
                 ))}
               </ul>
             </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Find Our Clinic */}
+      <section className="bg-white">
+        <div className="container-clinic py-20 md:py-28 grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-12 lg:gap-16 items-center">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.6, ease: 'easeOut' }}
+            className="flex flex-col gap-5"
+          >
+            <span className="eyebrow w-fit">
+              <MapPin size={13} strokeWidth={3} />
+              {t.findClinicEyebrow}
+            </span>
+            <h2 className="text-3xl md:text-4xl font-display font-semibold text-clinic-navy leading-tight">
+              {t.findClinicTitle}
+            </h2>
+            <p className="text-base md:text-lg text-clinic-ink/70 leading-relaxed">
+              {t.findClinicDescription}
+            </p>
+            <Button
+              as="a"
+              href="https://maps.google.com/?q=Lily+416,+Talpuri+A+Block,+Bhilai,+Chhattisgarh"
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="primary"
+              icon={ExternalLink}
+              className="w-fit"
+            >
+              {t.openInGoogleMaps}
+            </Button>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.6, ease: 'easeOut', delay: 0.1 }}
+            className="rounded-clinic overflow-hidden border border-clinic-mist shadow-card h-[280px] sm:h-[360px] lg:h-[420px]"
+          >
+            <iframe
+              title="Clinic Location Map"
+              src="https://www.google.com/maps?q=Lily+416,+Talpuri+A+Block,+Bhilai,+Chhattisgarh&output=embed"
+              width="100%"
+              height="100%"
+              style={{ border: 0 }}
+              loading="lazy"
+              allowFullScreen
+              referrerPolicy="no-referrer-when-downgrade"
+            />
           </motion.div>
         </div>
       </section>
