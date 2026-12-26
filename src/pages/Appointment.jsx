@@ -85,8 +85,7 @@ function DetailRow({ label, value, full = false }) {
 }
 
 const inputClass = (hasError) =>
-  `w-full rounded-xl border bg-white px-4 py-3 text-sm md:text-base text-clinic-ink placeholder:text-clinic-ink/40 focus:outline-none focus:ring-2 focus:ring-clinic-teal/20 transition-colors ${
-    hasError ? 'border-red-300 focus:border-red-400' : 'border-clinic-mist focus:border-clinic-teal'
+  `w-full rounded-xl border bg-white px-4 py-3 text-sm md:text-base text-clinic-ink placeholder:text-clinic-ink/40 focus:outline-none focus:ring-2 focus:ring-clinic-teal/20 transition-colors ${hasError ? 'border-red-300 focus:border-red-400' : 'border-clinic-mist focus:border-clinic-teal'
   }`
 
 const labelClass = 'block text-sm font-label font-medium text-clinic-navy mb-1.5'
@@ -187,55 +186,123 @@ export default function Appointment() {
   })
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setHistory(loadAppointments())
-      setLoadingHistory(false)
-    }, 650)
-    return () => clearTimeout(timer)
-  }, [])
+    const fetchAppointments = async () => {
+      try {
+        const response = await fetch(
+          "http://localhost:5000/api/appointments"
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || "Failed to fetch appointments");
+        }
+
+        const formattedAppointments = result.appointments.map((appointment) => ({
+          id: appointment._id,
+          fullName: appointment.patientName,
+          age: appointment.age,
+          gender: appointment.gender,
+          mobile: appointment.phone,
+          email: appointment.email,
+          date: appointment.appointmentDate,
+          slot: appointment.slot || appointment.session,
+          reason: appointment.reason,
+          existingPatient: appointment.existingPatient ? "Yes" : "No",
+          status: appointment.status,
+          createdAt: appointment.createdAt,
+        }));
+
+        setHistory(formattedAppointments);
+      } catch (error) {
+        console.error("Error fetching appointments:", error);
+      } finally {
+        setLoadingHistory(false);
+      }
+    };
+
+    fetchAppointments();
+  }, []);
 
   const onSubmit = async (data) => {
-    setSubmitting(true)
-    await new Promise((r) => setTimeout(r, 900))
+    setSubmitting(true);
 
-    const finalReason =
-      data.reasonType === OTHER_REASON_KEY
-        ? data.reasonOther.trim()
-        : t.reasonOptions[REASON_KEYS.indexOf(data.reasonType)]
+    try {
+      const finalReason =
+        data.reasonType === OTHER_REASON_KEY
+          ? data.reasonOther.trim()
+          : t.reasonOptions[REASON_KEYS.indexOf(data.reasonType)];
 
-    const entry = {
-      id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
-      fullName: data.fullName.trim(),
-      age: data.age,
-      gender: data.gender,
-      mobile: data.mobile,
-      email: data.email?.trim() || '',
-      date: data.date.toISOString(),
-      slot: data.slot,
-      reason: finalReason,
-      existingPatient: data.existingPatient,
-      status: 'Pending',
-      createdAt: new Date().toISOString(),
+      // Send appointment to backend
+      const response = await fetch(
+        "http://localhost:5000/api/appointments",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            patientName: data.fullName.trim(),
+            age: Number(data.age),
+            gender: data.gender,
+            phone: data.mobile,
+            email: data.email?.trim() || "",
+            appointmentDate: data.date.toISOString(),
+            slot: data.slot,
+            session: data.slot.includes("AM") ? "Morning" : "Evening",
+            reason: finalReason,
+            existingPatient: data.existingPatient === "Yes",
+          }),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Appointment booking failed");
+      }
+
+      // Keep your existing frontend history functionality
+      const entry = {
+        id: result.appointment._id,
+        fullName: data.fullName.trim(),
+        age: data.age,
+        gender: data.gender,
+        mobile: data.mobile,
+        email: data.email?.trim() || "",
+        date: data.date.toISOString(),
+        slot: data.slot,
+        reason: finalReason,
+        existingPatient: data.existingPatient,
+        status: result.appointment.status,
+        createdAt: result.appointment.createdAt,
+      };
+
+      setHistory((prev) => [entry, ...prev]);
+      setShowSuccess(true);
+
+      reset({
+        fullName: "",
+        age: "",
+        gender: "",
+        mobile: "",
+        email: "",
+        date: null,
+        slot: "",
+        reasonType: "",
+        reasonOther: "",
+        existingPatient: "No",
+      });
+
+    } catch (error) {
+      console.error("Appointment booking error:", error);
+      alert(error.message || "Something went wrong. Please try again.");
+
+    } finally {
+      setSubmitting(false);
     }
+  };
 
-    const updated = [entry, ...history]
-    saveAppointments(updated)
-    setHistory(updated)
-    setSubmitting(false)
-    setShowSuccess(true)
-    reset({
-      fullName: '',
-      age: '',
-      gender: '',
-      mobile: '',
-      email: '',
-      date: null,
-      slot: '',
-      reasonType: '',
-      reasonOther: '',
-      existingPatient: 'No',
-    })
-  }
 
   const deleteAppointment = (id) => {
     const updated = history.filter((a) => a.id !== id)
@@ -530,9 +597,8 @@ export default function Appointment() {
                     />
                     <div className="flex justify-end mt-1.5">
                       <span
-                        className={`text-xs font-label ${
-                          reasonWordCount >= MAX_REASON_WORDS ? 'text-red-500' : 'text-clinic-ink/50'
-                        }`}
+                        className={`text-xs font-label ${reasonWordCount >= MAX_REASON_WORDS ? 'text-red-500' : 'text-clinic-ink/50'
+                          }`}
                       >
                         {t.wordsCounterTemplate
                           .replace('{count}', reasonWordCount)

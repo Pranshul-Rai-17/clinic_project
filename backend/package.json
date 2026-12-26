@@ -4,17 +4,29 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-      "start": "node server.js",
-      "dev": "nodemon server.js"
-  },
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "create-admin": "node scripts/createAdmin.js",
+    "test:sessions": "node scripts/sessionSmokeTest.js",
+    "reset-admin-password": "node scripts/resetAdminPassword.js",
+    "test:auth": "node scripts/authSmokeTest.js",
+    "migrate:dates" : "node scripts/migrateAppointmentDates.js"
+  }, 
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "connect-mongo": "^6.0.0",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.19.0",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.7.4"
   },
   "devDependencies": {
