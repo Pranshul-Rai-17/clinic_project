@@ -17,9 +17,24 @@ const Services = lazy(() => import('./pages/Services.jsx'))
 const Appointment = lazy(() => import('./pages/Appointment.jsx'))
 const Contact = lazy(() => import('./pages/Contact.jsx'))
 const FAQ = lazy(() => import('./pages/FAQ.jsx'))
+const Track = lazy(() => import('./pages/Track.jsx'))
+const Admin = lazy(() => import('./pages/admin/Admin.jsx'))
 
 function App() {
   const location = useLocation()
+
+  // The admin area has its own layout, without the public menu and buttons.
+  if (/^\/admin(\/|$)/.test(location.pathname)) {
+    return (
+      <div className="min-h-screen bg-white font-body text-clinic-ink">
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route path="/admin/*" element={<Admin />} />
+          </Routes>
+        </Suspense>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-white font-body text-clinic-ink">
@@ -41,6 +56,7 @@ function App() {
               <Route path="/appointment" element={<PageTransition><Appointment /></PageTransition>} />
               <Route path="/contact" element={<PageTransition><Contact /></PageTransition>} />
               <Route path="/faq" element={<PageTransition><FAQ /></PageTransition>} />
+              <Route path="/track" element={<PageTransition><Track /></PageTransition>} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </AnimatePresence>

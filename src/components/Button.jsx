@@ -10,8 +10,6 @@ const variantStyles = {
     'bg-transparent text-clinic-navy border border-clinic-navy/25 hover:border-clinic-navy/60 hover:bg-clinic-fog',
   ghostLight:
     'bg-white/10 text-white border border-white/30 hover:bg-white/20 backdrop-blur-sm',
-  whatsapp:
-    'bg-[#25D366] text-white hover:bg-[#1fbd5a] shadow-card',
 }
 
 const Button = forwardRef(

@@ -1,4 +1,6 @@
 import mongoose from "mongoose";
+import { BOOKING_INDEX_KEYS, BOOKING_INDEX_OPTIONS } from "../utils/bookingIndex.js";
+import { isValidDateString } from "../utils/istDate.js";
 
 const appointmentSchema = new mongoose.Schema(
   {
@@ -29,8 +31,12 @@ const appointmentSchema = new mongoose.Schema(
     },
 
     appointmentDate: {
-      type: Date,
+      type: String,
       required: true,
+      validate: {
+        validator: isValidDateString,
+        message: "appointmentDate must be a valid YYYY-MM-DD date",
+      },
     },
     
     slot: {
@@ -60,11 +66,22 @@ const appointmentSchema = new mongoose.Schema(
       enum: ["Pending", "Confirmed", "Completed", "Cancelled"],
       default: "Pending",
     },
+
+    // SHA-256 of the patient's private tracking secret; never sent to anyone.
+    trackingTokenHash: {
+      type: String,
+      select: false,
+    },
   },
   {
     timestamps: true,
+    // Mongoose hides index build failures at startup, so this index is created
+    // on purpose with: npm run index:bookings -- --apply
+    autoIndex: false,
   }
 );
+
+appointmentSchema.index(BOOKING_INDEX_KEYS, BOOKING_INDEX_OPTIONS);
 
 const Appointment = mongoose.model("Appointment", appointmentSchema);
 

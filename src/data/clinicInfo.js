@@ -1,8 +1,10 @@
+import doctorPhoto from '../assets/dr-pramod-rai.jpg'
+
 export const doctor = {
   name: 'Dr. Pramod Kumar Rai',
   credentials: 'M.S., M.Ch. (Urology)',
   specialty: 'Consultant Urologist',
-  photo: '/src/assets/dr-pramod-rai.jpg',
+  photo: doctorPhoto,
 
   // Structured facts used on the About page and the Home page profile card.
   // Sourced only from what was explicitly provided — nothing invented.
@@ -24,7 +26,7 @@ export const doctor = {
 export const clinic = {
   name: 'Dr. Pramod Kumar Rai — Urology Clinic',
   addressLines: ['Lily 416', 'Talpuri A Block', 'Bhilai, Chhattisgarh'],
-  phone: '9407982830',
+  phone: '+918770576542',
   phoneDisplay: '+91 87705 76542',
 }
 
@@ -101,7 +103,7 @@ export const faqs = [
   {
     question: 'How can I contact the clinic?',
     answer:
-      'Call or WhatsApp the clinic directly, or use the appointment and contact forms on this website — our front desk will respond during clinic hours.',
+      'Call the clinic directly during clinic hours, or request an appointment using the booking form on this website.',
   },
 ]
 

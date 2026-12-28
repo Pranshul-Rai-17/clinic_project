@@ -1,11 +1,12 @@
 
 import express from "express";
-import cors from "cors";
+import helmet from "helmet";
 import dotenv from "dotenv";
 import connectDB from "./config/db.js";
 import { createSessionMiddleware } from "./config/session.js";
 import appointmentRoutes from "./routes/appointmentRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
+import errorHandler from "./middleware/errorHandler.js";
 
 dotenv.config();
 
@@ -24,8 +25,8 @@ if (process.env.TRUST_PROXY) {
   );
 }
 
-// Existing middleware
-app.use(cors());
+// No CORS on purpose: the website and /api share one address.
+app.use(helmet());
 app.use(express.json());
 
 app.use(createSessionMiddleware());
@@ -40,6 +41,9 @@ app.use("/api/appointments", appointmentRoutes);
 app.get("/", (req, res) => {
   res.send("Backend is running 🚀");
 });
+
+// Must stay after every route
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 

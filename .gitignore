@@ -3,5 +3,24 @@ dist
 .DS_Store
 *.log
 
-backend/.env
-backend/node_modules/
+# Environment files: never commit, except the example
+.env
+.env.*
+!.env.example
+
+# Database backups and repair plans can hold patient data
+clinic-db-backups/
+backups/
+dump/
+*.bson
+*.bson.gz
+*.archive
+*.archive.gz
+*-backup*.json
+*-plan*.json
+appointments-*.json
+
+# Browser test output
+.playwright-cli/
+playwright-report/
+test-results/

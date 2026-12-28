@@ -31,13 +31,14 @@ function setLinkTag(rel, href) {
  * OpenGraph/Twitter tags for the current route. Runs client-side since
  * this is a single-page app — each page calls this once on mount.
  */
-export default function useDocumentMeta({ title, description, path = '/', image = DEFAULT_IMAGE }) {
+export default function useDocumentMeta({ title, description, path = '/', image = DEFAULT_IMAGE, noindex = false }) {
   useEffect(() => {
     const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME
     const canonicalUrl = `${SITE_URL}${path}`
 
     document.title = fullTitle
     setMetaTag('name', 'description', description)
+    setMetaTag('name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow')
     setLinkTag('canonical', canonicalUrl)
 
     setMetaTag('property', 'og:title', fullTitle)
@@ -51,5 +52,5 @@ export default function useDocumentMeta({ title, description, path = '/', image 
     setMetaTag('name', 'twitter:title', fullTitle)
     setMetaTag('name', 'twitter:description', description)
     setMetaTag('name', 'twitter:image', image)
-  }, [title, description, path, image])
+  }, [title, description, path, image, noindex])
 }

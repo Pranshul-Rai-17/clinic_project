@@ -10,6 +10,12 @@
     "test:sessions": "node scripts/sessionSmokeTest.js",
     "reset-admin-password": "node scripts/resetAdminPassword.js",
     "test:auth": "node scripts/authSmokeTest.js",
+    "test:dates": "node scripts/appointmentDateTest.js",
+    "test:booking-index": "node scripts/bookingIndexTest.js",
+    "test:booking-repair": "node scripts/bookingRepairTest.js",
+    "test:admin-api": "node scripts/adminApiTest.js",
+    "repair:bookings": "node scripts/repairBookings.js",
+    "index:bookings": "node scripts/bookingIndex.js",
     "migrate:dates" : "node scripts/migrateAppointmentDates.js"
   }, 
   "keywords": [],

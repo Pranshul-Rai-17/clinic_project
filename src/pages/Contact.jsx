@@ -1,20 +1,11 @@
-import { useState } from 'react'
-import { useForm } from 'react-hook-form'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import {
   Stethoscope,
   MapPin,
   Phone,
   Building2,
   Clock3,
-  MessageCircle,
   PhoneCall,
-  Loader2,
-  AlertCircle,
-  CheckCircle2,
-  Send,
-  User,
-  Mail,
   Cross,
 } from 'lucide-react'
 import SectionTitle from '../components/SectionTitle.jsx'
@@ -23,22 +14,6 @@ import useDocumentMeta from '../hooks/useDocumentMeta.js'
 import { doctor, clinic, timings } from '../data/clinicInfo.js'
 import { useLanguage } from "../context/LanguageContext";
 import { translations } from "../data/translations";
-
-const inputClass = (hasError) =>
-  `w-full rounded-xl border bg-white px-4 py-3 text-sm md:text-base text-clinic-ink placeholder:text-clinic-ink/40 focus:outline-none focus:ring-2 focus:ring-clinic-teal/20 transition-colors ${
-    hasError ? 'border-red-300 focus:border-red-400' : 'border-clinic-mist focus:border-clinic-teal'
-  }`
-const labelClass = 'block text-sm font-label font-medium text-clinic-navy mb-1.5'
-
-function FieldError({ message }) {
-  if (!message) return null
-  return (
-    <p className="flex items-center gap-1.5 text-xs text-red-500 mt-1.5">
-      <AlertCircle size={13} />
-      {message}
-    </p>
-  )
-}
 
 function InfoCard({ icon: Icon, title, index, children }) {
   return (
@@ -68,30 +43,9 @@ export default function Contact() {
   useDocumentMeta({
     title: 'Contact Us',
     description:
-      'Get in touch with Dr. Pramod Kumar Rai\u2019s clinic in Talpuri, Bhilai — call, WhatsApp, or send a message directly.',
+      'Get in touch with Dr. Pramod Kumar Rai\u2019s clinic in Talpuri, Bhilai — call the clinic directly.',
     path: '/contact',
   })
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm({
-    mode: 'onBlur',
-    defaultValues: { name: '', phone: '', email: '', message: '' },
-  })
-
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
-
-  const onSubmit = async () => {
-    setSubmitting(true)
-    await new Promise((r) => setTimeout(r, 900))
-    setSubmitting(false)
-    setSubmitted(true)
-    reset()
-  }
 
   return (
     <>
@@ -111,17 +65,6 @@ export default function Contact() {
           <div className="flex flex-wrap gap-4 mt-8">
             <Button as="a" href={`tel:${clinic.phone}`} variant="primary" icon={PhoneCall} iconPosition="left">
               {t.callLabel} {clinic.phoneDisplay}
-            </Button>
-            <Button
-              as="a"
-              href={`https://wa.me/91${clinic.phone}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="whatsapp"
-              icon={MessageCircle}
-              iconPosition="left"
-            >
-              {t.chatWhatsapp}
             </Button>
           </div>
         </div>
@@ -166,141 +109,33 @@ export default function Contact() {
         </div>
       </section>
 
-      {/* Form + Map */}
+      {/* Call + Map */}
       <section className="bg-clinic-fog">
         <div className="container-clinic py-16 md:py-24 grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
-          {/* Contact form */}
+          {/* Call the clinic */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.6, ease: 'easeOut' }}
-            className="rounded-clinic bg-white border border-clinic-mist shadow-card p-6 md:p-9"
+            className="rounded-clinic bg-white border border-clinic-mist shadow-card p-6 md:p-9 lg:self-stretch flex flex-col items-start justify-center"
           >
-            <AnimatePresence mode="wait">
-              {submitted ? (
-                <motion.div
-                  key="success"
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.3 }}
-                  className="text-center py-10"
-                >
-                  <motion.div
-                    initial={{ scale: 0.6, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.1 }}
-                    className="mx-auto w-16 h-16 rounded-full bg-clinic-teal/10 flex items-center justify-center mb-5"
-                  >
-                    <CheckCircle2 size={32} className="text-clinic-teal" />
-                  </motion.div>
-                  <h3 className="text-xl font-display font-semibold text-clinic-navy mb-2">
-                    {t.messageSentTitle}
-                  </h3>
-                  <p className="text-clinic-ink/70 text-sm md:text-base mb-6">
-                    {t.messageSentDesc}
-                  </p>
-                  <Button variant="outline" onClick={() => setSubmitted(false)}>
-                    {t.sendAnotherMessage}
-                  </Button>
-                </motion.div>
-              ) : (
-                <motion.form
-                  key="form"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.25 }}
-                  onSubmit={handleSubmit(onSubmit)}
-                  noValidate
-                  className="flex flex-col gap-5"
-                >
-                  <div>
-                    <label className={labelClass} htmlFor="name">
-                      <User size={14} className="inline mr-1.5 -mt-0.5" />
-                      {t.fullNameLabel}
-                    </label>
-                    <input
-                      id="name"
-                      type="text"
-                      placeholder={t.yourNamePlaceholder}
-                      className={inputClass(errors.name)}
-                      {...register('name', { required: t.enterYourName })}
-                    />
-                    <FieldError message={errors.name?.message} />
-                  </div>
-
-                  <div>
-                    <label className={labelClass} htmlFor="phone">
-                      <Phone size={14} className="inline mr-1.5 -mt-0.5" />
-                      {t.mobileNumberLabel}
-                    </label>
-                    <input
-                      id="phone"
-                      type="tel"
-                      placeholder={t.mobilePlaceholder}
-                      className={inputClass(errors.phone)}
-                      {...register('phone', {
-                        required: t.mobileRequired,
-                        pattern: {
-                          value: /^[6-9]\d{9}$/,
-                          message: t.mobileInvalid,
-                        },
-                      })}
-                    />
-                    <FieldError message={errors.phone?.message} />
-                  </div>
-
-                  <div>
-                    <label className={labelClass} htmlFor="email">
-                      <Mail size={14} className="inline mr-1.5 -mt-0.5" />
-                      {t.emailLabel} <span className="text-clinic-ink/40 font-normal">{t.optionalLabel}</span>
-                    </label>
-                    <input
-                      id="email"
-                      type="email"
-                      placeholder={t.emailPlaceholder}
-                      className={inputClass(errors.email)}
-                      {...register('email', {
-                        pattern: {
-                          value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                          message: t.emailInvalid,
-                        },
-                      })}
-                    />
-                    <FieldError message={errors.email?.message} />
-                  </div>
-
-                  <div>
-                    <label className={labelClass} htmlFor="message">
-                      {t.messageLabel}
-                    </label>
-                    <textarea
-                      id="message"
-                      rows={4}
-                      placeholder={t.messagePlaceholder}
-                      className={`${inputClass(errors.message)} resize-none`}
-                      {...register('message', {
-                        required: t.messageRequired,
-                        minLength: { value: 5, message: t.moreDetailRequired },
-                      })}
-                    />
-                    <FieldError message={errors.message?.message} />
-                  </div>
-
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    disabled={submitting}
-                    icon={submitting ? Loader2 : Send}
-                    className={`w-full mt-2 ${submitting ? '[&_svg]:animate-spin' : ''}`}
-                  >
-                    {submitting ? t.sending : t.sendMessage}
-                  </Button>
-                </motion.form>
-              )}
-            </AnimatePresence>
+            <div className="w-12 h-12 rounded-xl bg-clinic-fog flex items-center justify-center mb-5">
+              <PhoneCall size={22} strokeWidth={2} className="text-clinic-navy" />
+            </div>
+            <h3 className="text-2xl font-display font-semibold text-clinic-navy mb-3">{t.trackCall}</h3>
+            <p className="text-sm md:text-base text-clinic-ink/70 leading-relaxed mb-6">{t.callClinicDesc}</p>
+            <Button as="a" href={`tel:${clinic.phone}`} variant="primary" icon={PhoneCall} iconPosition="left" className="max-[359px]:!px-2 max-[359px]:!tracking-normal">
+              {t.callLabel} {clinic.phoneDisplay}
+            </Button>
+            <div className="w-full border-t border-clinic-mist mt-8 pt-6 text-sm md:text-base text-clinic-ink/70 leading-relaxed">
+              <p className="font-label font-semibold text-clinic-navy mb-1">{t.clinicTimingsLabel}</p>
+              {timings.map((tm) => (
+                <p key={tm.days}>
+                  <span className="text-clinic-navy font-medium">{tm.days}:</span> {tm.slots.join(' & ')}
+                </p>
+              ))}
+            </div>
           </motion.div>
 
           {/* Map */}

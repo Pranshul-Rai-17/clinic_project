@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import DatePicker from 'react-datepicker'
 import 'react-datepicker/dist/react-datepicker.css'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import {
   User,
   Hash,
@@ -14,24 +14,23 @@ import {
   Stethoscope,
   UserCheck,
   Loader2,
-  Trash2,
   AlertCircle,
   ShieldCheck,
   CalendarCheck,
-  ClipboardList,
-  ChevronDown,
   Cross,
 } from 'lucide-react'
 import SectionTitle from '../components/SectionTitle.jsx'
 import Button from '../components/Button.jsx'
 import Modal from '../components/Modal.jsx'
-import Skeleton from '../components/Skeleton.jsx'
+import TrackingLink from '../components/TrackingLink.jsx'
 import useDocumentMeta from '../hooks/useDocumentMeta.js'
+import { api } from '../utils/api.js'
+import { indiaDay } from '../utils/indiaDay.js'
+import { isAge, isName } from '../utils/patientFields.js'
+import { toDateString } from '../utils/toDateString.js'
 import { clinic, timings } from '../data/clinicInfo.js'
 import { useLanguage } from "../context/LanguageContext";
 import { translations } from "../data/translations";
-
-const STORAGE_KEY = 'drRaiAppointments'
 
 const weekdaySlots = ['7:30 AM', '8:00 AM', '8:30 AM', '8:00 PM', '8:30 PM', '9:00 PM']
 const sundaySlots = ['8:00 AM', '8:30 AM', '9:00 AM', '9:30 AM', '10:00 AM']
@@ -62,28 +61,6 @@ function countWords(text) {
   return trimmed === '' ? 0 : trimmed.split(/\s+/).length
 }
 
-function formatAppointmentDate(dateStr, locale, withTime = false) {
-  const opts = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }
-  if (withTime) {
-    opts.hour = 'numeric'
-    opts.minute = '2-digit'
-  }
-  return new Date(dateStr).toLocaleString(locale, opts)
-}
-
-function DetailRow({ label, value, full = false }) {
-  return (
-    <div className={full ? 'sm:col-span-2' : ''}>
-      <p className="text-xs font-label font-medium uppercase tracking-wide text-clinic-ink/45 mb-1">
-        {label}
-      </p>
-      <p className="text-sm text-clinic-ink/80 leading-relaxed whitespace-pre-wrap break-words">
-        {value}
-      </p>
-    </div>
-  )
-}
-
 const inputClass = (hasError) =>
   `w-full rounded-xl border bg-white px-4 py-3 text-sm md:text-base text-clinic-ink placeholder:text-clinic-ink/40 focus:outline-none focus:ring-2 focus:ring-clinic-teal/20 transition-colors ${hasError ? 'border-red-300 focus:border-red-400' : 'border-clinic-mist focus:border-clinic-teal'
   }`
@@ -98,30 +75,6 @@ function FieldError({ message }) {
       {message}
     </p>
   )
-}
-
-function getTomorrow() {
-  const d = new Date()
-  d.setHours(0, 0, 0, 0)
-  d.setDate(d.getDate() + 1)
-  return d
-}
-
-function loadAppointments() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    return raw ? JSON.parse(raw) : []
-  } catch {
-    return []
-  }
-}
-
-function saveAppointments(list) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(list))
-  } catch {
-    /* ignore quota / privacy-mode errors */
-  }
 }
 
 export default function Appointment() {
@@ -161,14 +114,11 @@ export default function Appointment() {
 
   const [submitting, setSubmitting] = useState(false)
   const [showSuccess, setShowSuccess] = useState(false)
-  const [history, setHistory] = useState([])
-  const [loadingHistory, setLoadingHistory] = useState(true)
-  const [expandedId, setExpandedId] = useState(null)
+  const [trackingToken, setTrackingToken] = useState(null)
 
   const selectedDate = watch('date')
   const isSunday = selectedDate ? selectedDate.getDay() === 0 : false
   const slotOptions = isSunday ? sundaySlots : weekdaySlots
-  const tomorrow = getTomorrow()
 
   const reasonType = watch('reasonType')
   const reasonOtherValue = watch('reasonOther') || ''
@@ -185,45 +135,6 @@ export default function Appointment() {
     },
   })
 
-  useEffect(() => {
-    const fetchAppointments = async () => {
-      try {
-        const response = await fetch(
-          "http://localhost:5000/api/appointments"
-        );
-
-        const result = await response.json();
-
-        if (!response.ok) {
-          throw new Error(result.message || "Failed to fetch appointments");
-        }
-
-        const formattedAppointments = result.appointments.map((appointment) => ({
-          id: appointment._id,
-          fullName: appointment.patientName,
-          age: appointment.age,
-          gender: appointment.gender,
-          mobile: appointment.phone,
-          email: appointment.email,
-          date: appointment.appointmentDate,
-          slot: appointment.slot || appointment.session,
-          reason: appointment.reason,
-          existingPatient: appointment.existingPatient ? "Yes" : "No",
-          status: appointment.status,
-          createdAt: appointment.createdAt,
-        }));
-
-        setHistory(formattedAppointments);
-      } catch (error) {
-        console.error("Error fetching appointments:", error);
-      } finally {
-        setLoadingHistory(false);
-      }
-    };
-
-    fetchAppointments();
-  }, []);
-
   const onSubmit = async (data) => {
     setSubmitting(true);
 
@@ -234,51 +145,23 @@ export default function Appointment() {
           : t.reasonOptions[REASON_KEYS.indexOf(data.reasonType)];
 
       // Send appointment to backend
-      const response = await fetch(
-        "http://localhost:5000/api/appointments",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            patientName: data.fullName.trim(),
-            age: Number(data.age),
-            gender: data.gender,
-            phone: data.mobile,
-            email: data.email?.trim() || "",
-            appointmentDate: data.date.toISOString(),
-            slot: data.slot,
-            session: data.slot.includes("AM") ? "Morning" : "Evening",
-            reason: finalReason,
-            existingPatient: data.existingPatient === "Yes",
-          }),
-        }
-      );
+      const result = await api("/appointments", {
+        method: "POST",
+        body: {
+          patientName: data.fullName.trim(),
+          age: Number(data.age),
+          gender: data.gender,
+          phone: data.mobile,
+          email: data.email?.trim() || "",
+          appointmentDate: toDateString(data.date),
+          slot: data.slot,
+          session: data.slot.includes("AM") ? "Morning" : "Evening",
+          reason: finalReason,
+          existingPatient: data.existingPatient === "Yes",
+        },
+      });
 
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.message || "Appointment booking failed");
-      }
-
-      // Keep your existing frontend history functionality
-      const entry = {
-        id: result.appointment._id,
-        fullName: data.fullName.trim(),
-        age: data.age,
-        gender: data.gender,
-        mobile: data.mobile,
-        email: data.email?.trim() || "",
-        date: data.date.toISOString(),
-        slot: data.slot,
-        reason: finalReason,
-        existingPatient: data.existingPatient,
-        status: result.appointment.status,
-        createdAt: result.appointment.createdAt,
-      };
-
-      setHistory((prev) => [entry, ...prev]);
+      setTrackingToken(result.trackingToken);
       setShowSuccess(true);
 
       reset({
@@ -296,24 +179,13 @@ export default function Appointment() {
 
     } catch (error) {
       console.error("Appointment booking error:", error);
-      alert(error.message || "Something went wrong. Please try again.");
+      alert(error.status === 409 ? t.bookingConflict : error.message);
 
     } finally {
       setSubmitting(false);
     }
   };
 
-
-  const deleteAppointment = (id) => {
-    const updated = history.filter((a) => a.id !== id)
-    saveAppointments(updated)
-    setHistory(updated)
-    setExpandedId((current) => (current === id ? null : current))
-  }
-
-  const toggleExpanded = (id) => {
-    setExpandedId((current) => (current === id ? null : id))
-  }
 
   return (
     <>
@@ -334,6 +206,16 @@ export default function Appointment() {
 
       {/* Form + side panel */}
       <section className="bg-white">
+        {/* Stays after the popup closes: the link cannot be shown again. */}
+        {trackingToken && (
+          <div className="container-clinic pt-12">
+            <div className="rounded-clinic border border-clinic-teal/40 bg-white p-6 shadow-card">
+              <h3 className="text-xl font-semibold">{t.trackSaveTitle}</h3>
+              <p className="mb-4 mt-2 text-sm text-clinic-ink/80">{t.trackSaveDesc}</p>
+              <TrackingLink key={trackingToken} token={trackingToken} language={language} />
+            </div>
+          </div>
+        )}
         <div className="container-clinic py-16 md:py-24 grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr] gap-10 lg:gap-12 items-start">
           {/* Left: info panel */}
           <motion.div
@@ -412,7 +294,7 @@ export default function Appointment() {
                   className={inputClass(errors.fullName)}
                   {...register('fullName', {
                     required: t.fullNameRequired,
-                    minLength: { value: 2, message: t.nameTooShort },
+                    validate: (value) => isName(value) || t.nameTooShort,
                   })}
                 />
                 <FieldError message={errors.fullName?.message} />
@@ -433,6 +315,7 @@ export default function Appointment() {
                     valueAsNumber: true,
                     min: { value: 1, message: t.ageMin },
                     max: { value: 120, message: t.ageMax },
+                    validate: (value) => isAge(value) || t.ageWhole,
                   })}
                 />
                 <FieldError message={errors.age?.message} />
@@ -516,7 +399,8 @@ export default function Appointment() {
                           field.onChange(d)
                           setValue('slot', '')
                         }}
-                        minDate={tomorrow}
+                        minDate={indiaDay(1)}
+                        maxDate={indiaDay(365)}
                         placeholderText={t.selectFutureDate}
                         dateFormat="EEE, d MMM yyyy"
                         className={inputClass(errors.date)}
@@ -644,146 +528,10 @@ export default function Appointment() {
         </div>
       </section>
 
-      {/* Appointment History */}
-      <section className="bg-clinic-fog">
-        <div className="container-clinic py-16 md:py-24">
-          <SectionTitle
-            eyebrow={t.savedOnDeviceEyebrow}
-            title={t.appointmentHistoryTitle}
-            subtitle={t.appointmentHistorySubtitle}
-            align="left"
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-12">
-            {loadingHistory &&
-              [0, 1, 2].map((i) => (
-                <div key={i} className="rounded-clinic bg-white border border-clinic-mist p-6 space-y-3">
-                  <Skeleton className="h-5 w-2/3" />
-                  <Skeleton className="h-3 w-1/2" />
-                  <Skeleton className="h-3 w-full" />
-                  <Skeleton className="h-3 w-4/5" />
-                </div>
-              ))}
-
-            {!loadingHistory && history.length === 0 && (
-              <div className="sm:col-span-2 lg:col-span-3 rounded-clinic bg-white border border-dashed border-clinic-mist p-10 text-center">
-                <ClipboardList size={30} className="mx-auto text-clinic-ink/30 mb-3" />
-                <p className="text-clinic-ink/60 text-sm md:text-base">
-                  {t.noAppointmentsYet}
-                </p>
-              </div>
-            )}
-
-            <AnimatePresence>
-              {!loadingHistory &&
-                history.map((a, i) => {
-                  const isExpanded = expandedId === a.id
-                  const locale = language === 'hi' ? 'hi-IN' : 'en-IN'
-                  return (
-                    <motion.div
-                      key={a.id}
-                      layout
-                      initial={{ opacity: 0, y: 18 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.95 }}
-                      whileHover={{ y: -4 }}
-                      transition={{ duration: 0.35, delay: i * 0.05, ease: 'easeOut' }}
-                      role="button"
-                      tabIndex={0}
-                      aria-expanded={isExpanded}
-                      onClick={() => toggleExpanded(a.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault()
-                          toggleExpanded(a.id)
-                        }
-                      }}
-                      className="relative rounded-clinic bg-white border border-clinic-mist p-6 shadow-card hover:shadow-floating transition-shadow duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-clinic-teal focus-visible:outline-offset-2"
-                      aria-label={isExpanded ? t.hideDetailsLabel : t.viewDetailsLabel}
-                    >
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          deleteAppointment(a.id)
-                        }}
-                        aria-label="Delete appointment"
-                        className="absolute top-4 right-4 z-10 text-clinic-ink/30 hover:text-red-500 transition-colors"
-                      >
-                        <Trash2 size={17} />
-                      </button>
-
-                      <motion.span
-                        aria-hidden="true"
-                        animate={{ rotate: isExpanded ? 180 : 0 }}
-                        transition={{ duration: 0.25, ease: 'easeOut' }}
-                        className="absolute top-4 right-11 text-clinic-ink/40"
-                      >
-                        <ChevronDown size={18} />
-                      </motion.span>
-
-                      <p className="font-display font-semibold text-clinic-navy pr-16">
-                        {a.fullName}
-                      </p>
-
-                      <div className="flex items-center gap-2 text-sm text-clinic-ink/75 mt-2 mb-1.5">
-                        <CalendarDays size={15} className="text-clinic-teal shrink-0" />
-                        {formatAppointmentDate(a.date, locale)}
-                      </div>
-                      <div className="flex items-center gap-2 text-sm text-clinic-ink/75 mb-4">
-                        <Clock3 size={15} className="text-clinic-teal shrink-0" />
-                        {a.slot}
-                      </div>
-
-                      <span className="inline-flex items-center gap-1.5 text-xs font-label font-semibold px-3 py-1 rounded-full bg-clinic-fog text-clinic-ink/70">
-                        <span className="w-1.5 h-1.5 rounded-full bg-clinic-teal" />
-                        {a.status || t.statusPending}
-                      </span>
-
-                      <AnimatePresence initial={false}>
-                        {isExpanded && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.3, ease: 'easeInOut' }}
-                            className="overflow-hidden"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <div className="mt-4 pt-4 border-t border-clinic-mist grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
-                              <DetailRow label={t.patientNameLabel} value={a.fullName} />
-                              <DetailRow label={t.ageLabel} value={`${a.age} ${t.yearsAbbrev}`} />
-                              <DetailRow label={t.genderLabel} value={a.gender} />
-                              <DetailRow label={t.phoneNumberLabel} value={a.mobile} />
-                              {a.email && <DetailRow label={t.emailLabel} value={a.email} />}
-                              <DetailRow label={t.appointmentDateLabel} value={formatAppointmentDate(a.date, locale)} />
-                              <DetailRow label={t.preferredTimeLabel} value={a.slot} />
-                              <DetailRow
-                                label={t.existingPatientDetailLabel}
-                                value={a.existingPatient === 'Yes' ? t.yes : t.no}
-                              />
-                              <DetailRow label={t.reasonForVisitLabel} value={a.reason} full />
-                              <DetailRow label={t.statusLabel} value={a.status || t.statusPending} />
-                              {a.createdAt && (
-                                <DetailRow
-                                  label={t.dateSubmittedLabel}
-                                  value={formatAppointmentDate(a.createdAt, locale, true)}
-                                  full
-                                />
-                              )}
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </motion.div>
-                  )
-                })}
-            </AnimatePresence>
-          </div>
-        </div>
-      </section>
-
       <Modal open={showSuccess} onClose={() => setShowSuccess(false)} title={t.appointmentSuccessTitle}>
-        {t.thankYouForChoosingTemplate.replace('{name}', clinic.name.split('—')[0].trim())}
+        <p>{t.thankYouForChoosingTemplate.replace('{name}', clinic.name.split('—')[0].trim())}</p>
+        <p className="mb-4 mt-2">{t.trackSaveDesc}</p>
+        {trackingToken && <TrackingLink key={trackingToken} token={trackingToken} language={language} />}
       </Modal>
     </>
   )
