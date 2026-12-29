@@ -38,8 +38,8 @@ export default function About() {
           <img
             src={doctor.photo}
             alt={`${t.doctorName}, ${t.heroBadge}`}
-            width="960"
-            height="1280"
+            width="1237"
+            height="1272"
             loading="eager"
             fetchpriority="high"
             className="about-settle absolute inset-0 w-full h-full object-cover object-top"
