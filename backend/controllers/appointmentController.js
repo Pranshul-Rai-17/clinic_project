@@ -50,7 +50,7 @@ export const createAppointment = async (req, res) => {
     const { _id } = await Appointment.create({ ...booking, trackingTokenHash: hash });
 
     // The saved record is not returned: it holds the hash and patient details.
-    res.set("Cache-Control", "no-store");
+    res.set("Cache-Control", "no-store, private");
     res.status(201).json({
       success: true,
       message: "Appointment created successfully",
@@ -72,7 +72,7 @@ export const createAppointment = async (req, res) => {
 };
 
 export const trackAppointment = async (req, res) => {
-  res.set("Cache-Control", "no-store");
+  res.set("Cache-Control", "no-store, private");
 
   try {
     const token = readTrackingToken(req.body?.token);

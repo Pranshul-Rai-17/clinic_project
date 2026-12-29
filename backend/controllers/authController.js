@@ -28,7 +28,7 @@ function sessionExpiry(req) {
 }
 
 export const login = async (req, res) => {
-  res.set("Cache-Control", "no-store");
+  res.set("Cache-Control", "no-store, private");
 
   try {
     const { username, password } = req.body ?? {};
@@ -100,7 +100,7 @@ export const logout = async (req, res) => {
   try {
     await destroyAdminSession(req, res);
 
-    res.set("Cache-Control", "no-store");
+    res.set("Cache-Control", "no-store, private");
 
     return res.status(200).json({
       success: true,

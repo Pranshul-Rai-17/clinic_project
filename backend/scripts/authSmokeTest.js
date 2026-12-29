@@ -181,7 +181,7 @@ try {
   const expiresIn = new Date(loginBody?.expiresAt).getTime() - Date.now();
   check("expiresAt is about 8 hours ahead", Math.abs(expiresIn - SESSION_LIFETIME_MS) < 2 * 60 * 1000);
   check("response never contains a password hash", !r.text.includes("passwordHash") && !r.text.includes("$2"));
-  check("response is Cache-Control: no-store", r.response.headers.get("cache-control") === "no-store");
+  check("response is Cache-Control: no-store", r.response.headers.get("cache-control") === "no-store, private");
   check("session cookie is HttpOnly", /;\s*HttpOnly/i.test(r.response.headers.getSetCookie()[0] ?? ""));
   check("session ID changed at login (regenerated)", jarA.cookie !== anonymousCookie);
   const stale = await call(base, "GET", "/api/auth/me", { headers: { cookie: anonymousCookie } });
@@ -196,7 +196,7 @@ try {
   check("me returns 200 with the username", r.response.status === 200 && r.json?.admin?.username === names.a);
   check("me returns the same CSRF token as login", r.json?.csrfToken === loginBody.csrfToken);
   check("me includes expiresAt", typeof r.json?.expiresAt === "string");
-  check("me is Cache-Control: no-store", r.response.headers.get("cache-control") === "no-store");
+  check("me is Cache-Control: no-store", r.response.headers.get("cache-control") === "no-store, private");
   check("me response never contains a password hash", !r.text.includes("passwordHash") && !r.text.includes("$2"));
   r = await call(base, "GET", "/api/auth/me");
   check("me without a session -> 401", r.response.status === 401);

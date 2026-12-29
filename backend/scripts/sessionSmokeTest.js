@@ -181,7 +181,7 @@ try {
   console.log("4. Authenticated access");
   r = await call(base, "GET", "/t/protected");
   check("protected route returns 200 with a session", r.response.status === 200 && r.json?.username === tempUsername);
-  check("response is Cache-Control: no-store", r.response.headers.get("cache-control") === "no-store");
+  check("response is Cache-Control: no-store", r.response.headers.get("cache-control") === "no-store, private");
 
   // 5. CSRF
   console.log("5. CSRF protection");

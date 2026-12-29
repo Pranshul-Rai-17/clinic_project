@@ -7,6 +7,7 @@ import { createSessionMiddleware } from "./config/session.js";
 import appointmentRoutes from "./routes/appointmentRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import errorHandler from "./middleware/errorHandler.js";
+import { createNetlifyOnly } from "./middleware/netlifyOnly.js";
 
 dotenv.config();
 
@@ -27,6 +28,10 @@ if (process.env.TRUST_PROXY) {
 
 // No CORS on purpose: the website and /api share one address.
 app.use(helmet());
+
+// Before anything reads the request, so a refused one does no work.
+app.use("/api", createNetlifyOnly());
+
 app.use(express.json());
 
 app.use(createSessionMiddleware());

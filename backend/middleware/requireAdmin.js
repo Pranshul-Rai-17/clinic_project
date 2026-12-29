@@ -37,7 +37,7 @@ export default async function requireAdmin(req, res, next) {
     };
 
     // Patient information must never be cached.
-    res.set("Cache-Control", "no-store");
+    res.set("Cache-Control", "no-store, private");
 
     return next();
   } catch (error) {

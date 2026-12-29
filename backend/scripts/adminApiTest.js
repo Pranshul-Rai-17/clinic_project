@@ -6,12 +6,15 @@
 
 import crypto from "node:crypto";
 import fs from "node:fs";
+import express from "express";
+import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
+import { createNetlifyOnly } from "../middleware/netlifyOnly.js";
 import { hashPassword } from "../utils/password.js";
 import { createFakeApp } from "./fakeDatabase.js";
 import { TEST_TOKEN, fakeTurnstile } from "./fakeTurnstile.js";
 
-fakeTurnstile();
+const turnstile = fakeTurnstile();
 
 let passed = 0;
 let failed = 0;
@@ -57,6 +60,7 @@ const record = (changes) => ({
 const { app, appointments, admins, finish } = createFakeApp();
 finish();
 let server;
+let guarded;
 let visitor = 0;
 let everyReply = "";
 let cookie = "";
@@ -68,8 +72,8 @@ try {
   });
   const base = `http://127.0.0.1:${server.address().port}/api`;
 
-  const call = async (method, path, body, { headers = {}, signedIn = true, ip = `10.1.${visitor >> 8}.${visitor++ & 255}` } = {}) => {
-    const response = await fetch(base + path, {
+  const call = async (method, path, body, { at = base, headers = {}, signedIn = true, ip = `10.1.${visitor >> 8}.${visitor++ & 255}` } = {}) => {
+    const response = await fetch(at + path, {
       method,
       headers: {
         "x-forwarded-for": ip,
@@ -148,7 +152,7 @@ try {
     "rows have only the listed fields",
     r.json.appointments.every((a) => same(Object.keys(a).sort(), ["_id", "appointmentDate", "patientName", "phone", "session", "slot", "status"]))
   );
-  check("replies are never cached", r.headers.get("cache-control") === "no-store");
+  check("replies are never cached", r.headers.get("cache-control") === "no-store, private");
 
   load(...Array.from({ length: 45 }, (_, i) => record({ phone: `90000000${10 + i}` })));
   const pages = [];
@@ -201,7 +205,7 @@ try {
     check(`refused: ${JSON.stringify(body).slice(0, 40)}`, r.status === 400 && same(r.json, { success: false, message: "Invalid filters." }), String(r.status));
   }
   r = await search();
-  check("no body lists everything, never cached", r.status === 200 && r.json.total === 3 && r.headers.get("cache-control") === "no-store");
+  check("no body lists everything, never cached", r.status === 200 && r.json.total === 3 && r.headers.get("cache-control") === "no-store, private");
   check("unknown fields are ignored", (await search({ $where: "1", phone: "9" })).json.total === 3);
   const plain = await call("GET", `/appointments?from=2027-02-05&status=Confirmed`);
   check("search and the plain list give the same reply", same((await search({ from: "2027-02-05", status: "Confirmed" })).json, plain.json) && plain.json.total === 1);
@@ -225,7 +229,7 @@ try {
   Object.assign(console, consoleBefore);
   const isPrivate = (text) => !/Ram|Kumar|98765/.test(text);
   check("a search in the address is refused, without repeating it", inAddress.every((a) => a.status === 400 && isPrivate(JSON.stringify(a.json))));
-  check("the same searches work in the body", found.every((a) => a.status === 200 && a.json.total === 1 && a.headers.get("cache-control") === "no-store"));
+  check("the same searches work in the body", found.every((a) => a.status === 200 && a.json.total === 1 && a.headers.get("cache-control") === "no-store, private"));
   check("a database failure does not repeat the search", broken.status === 500 && isPrivate(JSON.stringify(broken.json)));
   check("broken JSON does not repeat the search", unreadable.status === 400 && isPrivate(unreadableText));
   check("only the failure's type was logged", same(output, ["Appointment list failed (Error)"]), String(output.length));
@@ -326,12 +330,12 @@ try {
   const created = await book({ status: "Confirmed", trackingTokenHash: "chosen", trackingToken: "chosen" });
   const token = created.json.trackingToken;
   const saved = appointments.docs[0];
-  check("booking returns only a message and a token", same(Object.keys(created.json), ["success", "message", "trackingToken"]) && created.headers.get("cache-control") === "no-store");
+  check("booking returns only a message and a token", same(Object.keys(created.json), ["success", "message", "trackingToken"]) && created.headers.get("cache-control") === "no-store, private");
   check("the token is the id and a 256-bit secret", new RegExp(`^${saved._id}\\.[\\w-]{43}$`).test(token));
   check("only the hash is stored", saved.trackingTokenHash === sha256(token.split(".")[1]) && !JSON.stringify(saved).includes(token.split(".")[1]));
   r = await track(token);
   check("tracking shows only status, date and slot", r.status === 200 && same(r.json, { success: true, appointment: { status: "Pending", appointmentDate: "2027-02-04", slot: "8:00 AM" } }), JSON.stringify(r.json));
-  check("tracking replies are never cached", r.headers.get("cache-control") === "no-store");
+  check("tracking replies are never cached", r.headers.get("cache-control") === "no-store, private");
   await change(saved, "Pending", "Confirmed");
   check("a status change shows on the tracking page", (await track(token)).json.appointment.status === "Confirmed");
 
@@ -350,7 +354,7 @@ try {
 
   r = await call("POST", `/appointments/${id}/tracking-link`, {});
   const replacement = r.json.trackingToken;
-  check("the admin can replace the link", r.status === 200 && same(Object.keys(r.json), ["success", "trackingToken"]) && replacement !== token && r.headers.get("cache-control") === "no-store");
+  check("the admin can replace the link", r.status === 200 && same(Object.keys(r.json), ["success", "trackingToken"]) && replacement !== token && r.headers.get("cache-control") === "no-store, private");
   await refused("the replaced link", token);
   check("the new link works", (await track(replacement)).status === 200);
 
@@ -398,18 +402,181 @@ try {
   check("every database failure is a generic 500", down.every((d) => d.status === 500 && !/secret|9000000000/.test(JSON.stringify(d.json))));
   check("and nothing private is logged", logged.length === 7 && !/secret|9000000000/.test(logged.join()));
 
+  console.log("\nOnly through the production website");
+  const proxy = {
+    NODE_ENV: "production",
+    NETLIFY_PROXY_SECRET: "only-for-tests-proxy-secret-only-for-tests",
+    NETLIFY_SITE_ID: "11111111-2222-4333-8444-555555555555",
+    NETLIFY_SITE_URLS: "https://clinic.example, https://www.clinic.example",
+  };
+  const claims = {
+    deploy_context: "production",
+    exp: Date.now() / 1000 + 60,
+    iss: "netlify",
+    netlify_id: proxy.NETLIFY_SITE_ID,
+    site_url: "https://clinic.example",
+  };
+  // JSON leaves out undefined values, so `undefined` tests a missing one.
+  const sign = (changes, key = proxy.NETLIFY_PROXY_SECRET, algorithm = "HS256") =>
+    jwt.sign(JSON.parse(JSON.stringify({ ...claims, ...changes })), key, { algorithm, noTimestamp: true });
+  const valid = sign();
+
+  // The same routes as above, behind the check, in the order used by server.js.
+  const behind = express();
+  behind.use("/api", createNetlifyOnly(proxy));
+  behind.get("/", (_req, res) => res.send("ok"));
+  behind.use(app);
+  guarded = await new Promise((resolve) => {
+    const s = behind.listen(0, "127.0.0.1", () => resolve(s));
+  });
+  const site = `http://127.0.0.1:${guarded.address().port}`;
+  const through = (signature, method, path, body, { headers, ...options } = {}) =>
+    call(method, path, body, {
+      at: `${site}/api`,
+      signedIn: false,
+      ...options,
+      headers: { ...(signature !== undefined && { "x-nf-sign": signature }), ...headers },
+    });
+  const NEVER_STORED = "no-store, private";
+  const realError = console.error;
+  const reasons = [];
+  console.error = (line) => reasons.push(line);
+
+  // Any work behind the check would now show up as a 500, a Turnstile call or a used attempt.
+  load();
+  appointments.error = new Error("the database was reached");
+  turnstile.calls = [];
+  const FORBIDDEN = { success: false, message: "Forbidden." };
+  const refusedProxy = async (label, signature, headers) => {
+    const replies = [
+      await through(signature, "POST", "/appointments", booking, { headers, ip: "10.8.0.1" }),
+      await through(signature, "POST", "/auth/login", { username: "doctor", password: "a-test-only-password" }, { headers }),
+      await through(signature, "GET", "/appointments", undefined, { headers, signedIn: true }),
+    ];
+    check(
+      `refused: ${label}`,
+      replies.every((x) => x.status === 403 && same(x.json, FORBIDDEN) && x.headers.get("cache-control") === NEVER_STORED && !x.headers.has("set-cookie") && !x.headers.has("ratelimit")),
+      replies.map((x) => `${x.status} ${JSON.stringify(x.json)}`).join()
+    );
+  };
+  await refusedProxy("no signature", undefined);
+  for (const junk of ["", "true", "netlify", "a.b.c", `${valid}, ${valid}`, `${valid}x`, valid.split(".").slice(0, 2).join(".") + "."]) {
+    await refusedProxy(`the text "${junk.slice(0, 12)}" (${junk.length} characters)`, junk);
+  }
+  await refusedProxy("signed with another secret", sign({}, "another-secret-another-secret-another"));
+  const [head, , tail] = valid.split(".");
+  const altered = Buffer.from(JSON.stringify({ ...claims, exp: claims.exp + 9999 })).toString("base64url");
+  await refusedProxy("altered after signing", `${head}.${altered}.${tail}`);
+  await refusedProxy("the algorithm none", sign({}, "", "none"));
+  await refusedProxy("another algorithm, even with the right secret", sign({}, undefined, "HS512"));
+  await refusedProxy("expired a second ago", sign({ exp: Date.now() / 1000 - 1 }));
+  await refusedProxy("no expiry", sign({ exp: undefined }));
+  for (const iss of ["evil", "Netlify", undefined]) await refusedProxy(`issuer ${iss}`, sign({ iss }));
+  for (const deploy_context of ["deploy-preview", "branch-deploy", "dev", "Production", "", undefined, ["production"]]) {
+    await refusedProxy(`deploy context ${JSON.stringify(deploy_context)}`, sign({ deploy_context }));
+  }
+  for (const netlify_id of ["99999999-2222-4333-8444-555555555555", "", undefined, [proxy.NETLIFY_SITE_ID]]) {
+    await refusedProxy(`site id ${JSON.stringify(netlify_id)}`, sign({ netlify_id }));
+  }
+  for (const site_url of ["https://evil.example", "http://clinic.example", "https://clinic.example/", "https://clinic.example.evil.com", "https://65f0--clinic.example", "", undefined]) {
+    await refusedProxy(`site address ${JSON.stringify(site_url)}`, sign({ site_url }));
+  }
+  for (const origin of ["https://65f0c1d2--clinic.example", "https://deploy-preview-1--clinic.example", "http://clinic.example", "null"]) {
+    await refusedProxy(`a valid signature, but sent from ${origin}`, valid, { origin });
+  }
+  check("refused requests never reached Turnstile", turnstile.calls.length === 0);
+  appointments.error = null;
+  check("every refusal logs its reason once", reasons.length > 0 && reasons.every((line) => /^API request refused \(.+\)$/.test(line)));
+  check("without the secret or a signature", !reasons.join().includes(proxy.NETLIFY_PROXY_SECRET) && !/eyJ/.test(reasons.join()));
+
+  r = await through(valid, "POST", "/appointments", booking, { ip: "10.8.0.1", headers: { origin: "https://clinic.example" } });
+  check("a signed booking works, and refused ones used no attempts", r.status === 201 && /remaining=9\b/.test(r.headers.get("ratelimit")), `${r.status} ${r.headers.get("ratelimit")}`);
+  check("Turnstile still checked it", turnstile.calls.length === 1);
+  check("a signed duplicate is still a 409", (await through(valid, "POST", "/appointments", booking)).status === 409);
+  check("a signed booking without Turnstile is still a 403", /security check/.test((await through(valid, "POST", "/appointments", { ...booking, turnstileToken: "forged" })).json.message));
+  check("signed but invalid details are still a 400", (await through(valid, "POST", "/appointments", { ...booking, age: 0 })).status === 400);
+  const booked = appointments.docs[0];
+  r = await through(sign({ site_url: "https://www.clinic.example" }), "POST", "/appointments/track", { token: "x" });
+  check("the second listed address works", r.status === 404 && same(r.json, EXPIRED));
+
+  // A signature alone must never open the admin area.
+  for (const [method, path, body] of adminRoutes) {
+    const reply = await through(valid, method, path, body);
+    check(`signed but not logged in: ${method} …/${path.split("/").pop().replace(/^[a-f0-9]{24}$/, ":id")} is 401`, reply.status === 401 && reply.headers.get("cache-control") === NEVER_STORED);
+  }
+  check("signed with a wrong password is 401", (await through(valid, "POST", "/auth/login", { username: "doctor", password: "wrong" })).status === 401);
+  const move = { from: "Pending", to: "Confirmed" };
+  r = await through(valid, "PATCH", `/appointments/${booked._id}/status`, move, { signedIn: true, headers: { "x-csrf-token": "" } });
+  check("signed and logged in, but without the CSRF token, is 403", r.status === 403 && /CSRF/.test(r.json.message) && stored(booked).status === "Pending");
+  r = await through(valid, "PATCH", `/appointments/${booked._id}/status`, move, { signedIn: true });
+  check("signed, logged in and with the CSRF token works", r.status === 200 && stored(booked).status === "Confirmed" && r.headers.get("cache-control") === NEVER_STORED);
+
+  // The known limit, kept visible: nothing ties a signature to one request.
+  const again = await Promise.all([through(valid, "GET", "/auth/me"), through(valid, "POST", "/appointments/track", {})]);
+  check("known limit: one signature works for several requests until it expires", again[0].status === 401 && again[1].status === 404);
+
+  const raw = async (path, options = {}) => fetch(site + path, { ...options, headers: { "x-nf-sign": valid, ...options.headers } });
+  for (const [label, status, reply] of [
+    ["an unknown /api address", 404, await raw("/api/nothing")],
+    ["broken JSON", 400, await raw("/api/appointments", { method: "POST", headers: { "content-type": "application/json" }, body: "{" })],
+  ]) {
+    check(`${label} is ${status} and never stored`, reply.status === status && reply.headers.get("cache-control") === NEVER_STORED, `${reply.status} ${reply.headers.get("cache-control")}`);
+  }
+  const health = await fetch(`${site}/`);
+  check("the health check needs no signature", health.status === 200 && (await health.text()) === "ok");
+  console.error = realError;
+
+  console.log("\nSettings for the check");
+  const starts = (changes) => {
+    try {
+      createNetlifyOnly({ ...proxy, ...changes });
+      return true;
+    } catch (error) {
+      return error.message.includes(proxy.NETLIFY_PROXY_SECRET) ? "leaked the secret" : false;
+    }
+  };
+  check("starts when everything is set", starts({}) === true);
+  for (const name of ["NETLIFY_PROXY_SECRET", "NETLIFY_SITE_ID", "NETLIFY_SITE_URLS"]) {
+    for (const value of [undefined, "", " "]) {
+      check(`will not start with ${name} ${JSON.stringify(value)}`, starts({ [name]: value }) === false);
+    }
+  }
+  check("will not start with a short secret", starts({ NETLIFY_PROXY_SECRET: "x".repeat(31) }) === false);
+  for (const url of ["clinic.example", "http://clinic.example", "https://clinic.example/", "https://clinic.example/api", "https://clinic.example, evil"]) {
+    check(`will not start with the address "${url}"`, starts({ NETLIFY_SITE_URLS: url }) === false);
+  }
+  // One request without a signature: was it passed on, and what was the reply?
+  const unsigned = (env) => {
+    const seen = { passedOn: false };
+    const res = { set: (_name, value) => { seen.cached = value; }, status: (code) => { seen.status = code; return res; }, json: () => res };
+    console.error = () => {};
+    try { createNetlifyOnly(env)({ get: () => undefined }, res, () => { seen.passedOn = true; }); } finally { console.error = realError; }
+    return seen;
+  };
+  for (const mode of ["test", "production", "Production", "Development", "development ", "staging", "", undefined]) {
+    let started = true;
+    try { createNetlifyOnly({ NODE_ENV: mode }); } catch { started = false; }
+    check(`NODE_ENV ${JSON.stringify(mode)} will not start without the settings`, !started);
+    check(`NODE_ENV ${JSON.stringify(mode)} with the settings still refuses an unsigned request`, same(unsigned({ ...proxy, NODE_ENV: mode }), { passedOn: false, cached: NEVER_STORED, status: 403 }));
+  }
+  check("NODE_ENV development needs no settings and is still never stored", same(unsigned({ NODE_ENV: "development" }), { passedOn: true, cached: NEVER_STORED }));
+
   console.log("\nAcross everything");
   check("no reply ever contained a hash", !everyReply.includes("trackingTokenHash") && !everyReply.includes(HASH) && !everyReply.includes(sha256(secret)));
   const source = fs.readFileSync(new URL("../server.js", import.meta.url), "utf8");
   check("server.js allows no other website to call the API", !/\bcors\(/.test(source) && source.includes("app.use(helmet());"));
+  const steps = ["app.use(helmet());", 'app.use("/api", createNetlifyOnly());', "app.use(express.json());", "app.use(createSessionMiddleware());", 'app.use("/api/auth"', 'app.use("/api/appointments"', 'app.get("/",'].map((step) => source.indexOf(step));
+  check("server.js checks where a request came from before anything else", steps.every((at, i) => at > (steps[i - 1] ?? -1)), steps.join());
 
   r = await call("POST", "/auth/logout", {});
   check("after logout the old cookie is refused", r.status === 200 && (await call("GET", "/appointments")).status === 401);
 } catch (error) {
   failed += 1;
-  console.error(`\nTest run aborted: ${error?.stack}`);
+  // Not console.error, which a test may have replaced.
+  console.log(`\nTest run aborted: ${error?.stack}`);
 } finally {
   if (server) await new Promise((resolve) => server.close(resolve));
+  if (guarded) await new Promise((resolve) => guarded.close(resolve));
 
   console.log(`\n${passed} passed, ${failed} failed.`);
   // Not process.exit(): on Windows it crashes while fetch sockets are still closing.

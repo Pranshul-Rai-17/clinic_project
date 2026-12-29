@@ -1,0 +1,24 @@
+# Set on Netlify's website, never in this file: VITE_TURNSTILE_SITE_KEY and NETLIFY_PROXY_SECRET.
+# Give NETLIFY_PROXY_SECRET a value for the Production context only.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# The website and /api share one address. `signed` is the name of the variable, not the secret.
+# TODO before the first deploy: replace the .invalid address with the real Render one.
+[[redirects]]
+  from = "/api/*"
+  to = "https://render-address-not-set.invalid/api/:splat"
+  status = 200
+  force = true
+  signed = "NETLIFY_PROXY_SECRET"
+
+# Every other address without a file of its own opens the app. Must stay last.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
