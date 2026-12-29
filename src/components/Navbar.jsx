@@ -1,17 +1,14 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, Phone, Cross } from 'lucide-react'
+import { Menu, X, Phone } from 'lucide-react'
 import Button from './Button.jsx'
 import { clinic } from '../data/clinicInfo.js'
 import { useLanguage } from "../context/LanguageContext";
 import { translations } from "../data/translations";
 
 
-
-
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const location = useLocation()
 
@@ -28,35 +25,20 @@ export default function Navbar() {
 
   const isAppointmentActive = location.pathname === '/appointment'
 
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12)
-    window.addEventListener('scroll', onScroll)
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
   useEffect(() => {
     setOpen(false)
   }, [location.pathname])
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-all duration-300 ${scrolled ? 'bg-white/90 backdrop-blur-md shadow-card' : 'bg-white/70 backdrop-blur-sm'
-        }`}
+      className="sticky top-0 z-50 bg-stone border-b border-line"
     >
-      <nav className="container-clinic flex items-center justify-between h-20" aria-label="Primary">
-        <Link to="/" className="flex items-center gap-2.5 group">
-          <span className="w-9 h-9 rounded-lg bg-clinic-navy flex items-center justify-center">
-            <Cross size={18} className="text-white" strokeWidth={2.5} />
+      <nav className="container-clinic flex items-center justify-between h-16 lg:h-20" aria-label="Primary">
+        <Link to="/" className="flex flex-col whitespace-nowrap">
+          <span className="font-display font-extrabold text-indigo text-lg xl:text-xl leading-tight">
+            {t.doctorName}
           </span>
-          <span className="flex flex-col leading-tight">
-            <span className="font-display font-semibold text-clinic-navy text-[1.05rem]">
-              Dr. Pramod Kumar Rai
-            </span>
-            <span className="text-[0.7rem] tracking-[0.14em] uppercase text-clinic-teal font-label font-medium">
-              Urology Clinic
-            </span>
-          </span>
+          <span className="text-sm leading-tight text-muted">{t.clinicTagline}</span>
         </Link>
 
         <ul className="hidden lg:flex items-center gap-6 xl:gap-8">
@@ -67,27 +49,19 @@ export default function Navbar() {
                 <Link
                   to={link.to}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative inline-block py-1 text-sm font-label font-medium transition-colors focus-visible:outline-2 focus-visible:outline-clinic-teal focus-visible:outline-offset-4 rounded-sm ${isActive ? 'text-clinic-navy font-semibold' : 'text-clinic-ink/80 hover:text-clinic-navy'
-                    }`}
+                  className={`inline-flex items-center min-h-[44px] text-base font-medium whitespace-nowrap underline-offset-8 decoration-2 decoration-madder transition-colors duration-150 ${isActive ? 'text-indigo font-semibold underline' : 'text-ink hover:text-madder'}`}
                 >
                   {link.label}
-                  {isActive && (
-                    <motion.span
-                      layoutId="desktop-nav-active-indicator"
-                      className="absolute left-0 right-0 -bottom-0.5 h-0.5 rounded-full bg-clinic-navy"
-                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                    />
-                  )}
                 </Link>
               </li>
             )
           })}
         </ul>
 
-        <div className="hidden lg:flex items-center gap-4">
+        <div className="hidden lg:flex items-center gap-3 xl:gap-4">
           <a
             href={`tel:${clinic.phone}`}
-            className="flex items-center gap-2 text-sm font-label font-semibold text-clinic-navy"
+            className="flex items-center gap-2 min-h-[44px] font-semibold whitespace-nowrap text-indigo hover:text-madder"
           >
             <Phone size={16} strokeWidth={2.25} />
             {clinic.phoneDisplay}
@@ -95,18 +69,17 @@ export default function Navbar() {
 
           <button
             onClick={toggleLanguage}
-            className="px-3 py-2 rounded-md border border-clinic-teal text-sm font-medium hover:bg-clinic-teal hover:text-white transition"
+            className="min-h-[44px] px-3 rounded border border-field bg-white font-medium text-ink hover:bg-stone transition-colors duration-150"
           >
             {language === "en" ? "हिंदी" : "English"}
           </button>
 
           <Button
-            as="a"
-            href="/appointment"
+            as={Link}
+            to="/appointment"
             variant="primary"
             aria-current={isAppointmentActive ? 'page' : undefined}
-            className={`!py-2.5 !px-5 text-sm ${isAppointmentActive ? 'ring-2 ring-clinic-navy ring-offset-2' : ''
-              }`}
+            className={`!min-h-[44px] !px-5 whitespace-nowrap ${isAppointmentActive ? 'underline underline-offset-4' : ''}`}
           >
             {t.bookAppointment}
           </Button>
@@ -114,7 +87,7 @@ export default function Navbar() {
 
         <button
           onClick={() => setOpen((o) => !o)}
-          className="lg:hidden p-2 -mr-2 text-clinic-navy focus-visible:outline-2 focus-visible:outline-clinic-teal focus-visible:outline-offset-2 rounded-md"
+          className="lg:hidden w-11 h-11 -mr-2 flex items-center justify-center text-indigo rounded"
           aria-label={open ? 'Close menu' : 'Open menu'}
           aria-expanded={open}
           aria-controls="mobile-menu"
@@ -130,10 +103,10 @@ export default function Navbar() {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.28, ease: 'easeInOut' }}
-            className="lg:hidden overflow-hidden bg-white border-t border-clinic-mist"
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="lg:hidden overflow-hidden bg-stone border-t border-line"
           >
-            <div className="container-clinic py-6 flex flex-col gap-5">
+            <div className="container-clinic py-4 flex flex-col gap-2">
               {navLinks.map((link) => {
                 const isActive = location.pathname === link.to
                 return (
@@ -142,10 +115,7 @@ export default function Navbar() {
                     to={link.to}
                     aria-current={isActive ? 'page' : undefined}
                     onClick={() => setOpen(false)}
-                    className={`inline-flex w-fit items-center text-base font-label font-medium rounded-full transition-colors ${isActive
-                        ? 'text-clinic-navy font-semibold bg-clinic-fog -ml-3 px-3 py-1.5'
-                        : 'text-clinic-ink/85'
-                      }`}
+                    className={`flex items-center min-h-[44px] text-lg font-medium underline-offset-8 decoration-2 decoration-madder ${isActive ? 'text-indigo font-semibold underline' : 'text-ink'}`}
                   >
                     {link.label}
                   </Link>
@@ -153,7 +123,7 @@ export default function Navbar() {
               })}
               <a
                 href={`tel:${clinic.phone}`}
-                className="flex items-center gap-2 text-base font-label font-semibold text-clinic-navy"
+                className="flex items-center gap-2 min-h-[44px] text-lg font-semibold text-indigo"
               >
                 <Phone size={17} strokeWidth={2.25} />
                 {clinic.phoneDisplay}
@@ -161,18 +131,18 @@ export default function Navbar() {
 
               <button
                 onClick={toggleLanguage}
-                className="px-3 py-2 rounded-md border border-clinic-teal text-sm font-medium hover:bg-clinic-teal hover:text-white transition"
+                className="min-h-[44px] px-3 rounded border border-field font-medium text-ink hover:bg-ivory transition-colors duration-150"
               >
                 {language === "en" ? "हिंदी" : "English"}
               </button>
 
               <Button
-                as="a"
-                href="/appointment"
+                as={Link}
+                to="/appointment"
+                onClick={() => setOpen(false)}
                 variant="primary"
                 aria-current={isAppointmentActive ? 'page' : undefined}
-                className={`w-full ${isAppointmentActive ? 'ring-2 ring-clinic-navy ring-offset-2' : ''
-                  }`}
+                className="w-full"
               >
                 {t.bookAppointment}
               </Button>

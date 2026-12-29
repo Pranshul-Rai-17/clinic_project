@@ -9,6 +9,9 @@ import fs from "node:fs";
 import mongoose from "mongoose";
 import { hashPassword } from "../utils/password.js";
 import { createFakeApp } from "./fakeDatabase.js";
+import { TEST_TOKEN, fakeTurnstile } from "./fakeTurnstile.js";
+
+fakeTurnstile();
 
 let passed = 0;
 let failed = 0;
@@ -303,6 +306,7 @@ try {
   const booking = {
     patientName: "New Patient", age: 30, gender: "Female", phone: "9000000000", email: "",
     appointmentDate: "2027-02-04", slot: "8:00 AM", reason: "Follow-up Consultation", existingPatient: false,
+    turnstileToken: TEST_TOKEN,
   };
   const book = (changes, options) => call("POST", "/appointments", { ...booking, ...changes }, { signedIn: false, ...options });
   const old = load(record());

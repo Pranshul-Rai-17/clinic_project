@@ -24,6 +24,9 @@ import {
   serverSupportsIndex,
 } from "../utils/bookingIndex.js";
 import { translations } from "../../src/data/translations.js";
+import { TEST_TOKEN, fakeTurnstile } from "./fakeTurnstile.js";
+
+fakeTurnstile();
 
 let passed = 0;
 let failed = 0;
@@ -200,6 +203,7 @@ try {
         slot: "8:00 AM",
         reason: "Follow-up Consultation",
         existingPatient: false,
+        turnstileToken: TEST_TOKEN,
         ...changes,
       }),
     });
@@ -213,6 +217,8 @@ try {
   check("the first booking is accepted", (await book()).status === 201);
   const again = await book({ slot: "8:30 AM", patientName: "Someone Else" });
   check("the same phone, date and session is a 409", again.status === 409 && records.length === 1, String(again.status));
+  const unchecked = await book({ turnstileToken: "forged" });
+  check("without the security check it is a 403, so nobody learns a booking exists", unchecked.status === 403 && records.length === 1, String(unchecked.status));
   check("the 409 has only the generic message", same(again.json, CONFLICT), JSON.stringify(again.json));
   check("the other session is accepted", (await book({ slot: "8:00 PM" })).status === 201);
   check("another date is accepted", (await book({ appointmentDate: "2027-02-05" })).status === 201);

@@ -17,6 +17,9 @@ import { translations } from "../../src/data/translations.js";
 import { indiaDay } from "../../src/utils/indiaDay.js";
 import { isAge, isName } from "../../src/utils/patientFields.js";
 import { toDateString } from "../../src/utils/toDateString.js";
+import { TEST_HOSTNAME, TEST_SECRET, TEST_TOKEN, fakeTurnstile } from "./fakeTurnstile.js";
+
+const turnstile = fakeTurnstile();
 
 let passed = 0;
 let failed = 0;
@@ -143,11 +146,12 @@ try {
     const s = app.listen(0, "127.0.0.1", () => resolve(s));
   });
   const base = `http://127.0.0.1:${server.address().port}`;
-  const send = async (body, contentType = "application/json") => {
+  const send = async (body, contentType = "application/json", headers = {}) => {
     inserted = [];
+    turnstile.calls = [];
     const response = await fetch(`${base}/api/appointments`, {
       method: "POST",
-      headers: { "x-forwarded-for": nextIp(), ...(contentType && { "content-type": contentType }) },
+      headers: { "x-forwarded-for": nextIp(), ...(contentType && { "content-type": contentType }), ...headers },
       body,
     });
     const text = await response.text();
@@ -159,7 +163,7 @@ try {
     }
     return { status: response.status, json, text };
   };
-  const post = (changes) => send(JSON.stringify(booking(changes)));
+  const post = (changes) => send(JSON.stringify({ turnstileToken: TEST_TOKEN, ...booking(changes) }));
 
   const accept = async (label, changes, expected = changes) => {
     const r = await post(changes);
@@ -170,6 +174,7 @@ try {
         r.json?.success === true &&
         r.json.message === "Appointment created successfully" &&
         inserted.length === 1 &&
+        turnstile.calls.length === 1 &&
         Object.entries(expected).every(([key, value]) => saved[key] === value),
       `${r.status} ${r.text}`
     );
@@ -324,6 +329,125 @@ try {
     const r = await send(body, type);
     check(`refused: ${label} (${status})`, r.status === status && same(r.json, expected) && inserted.length === 0, `${r.status} ${r.text}`);
   }
+
+  console.log("\nSecurity check");
+  const REFUSED = { success: false, message: "The security check did not succeed. Please try again." };
+  const UNAVAILABLE = {
+    success: false,
+    message: "The security check is not available. Please reload the page or call the clinic.",
+  };
+  const logged = [];
+  const realError = console.error;
+  console.error = (...parts) => logged.push(parts.join(" "));
+  const outcome = async (label, status, { reply = null, changes = {}, headers, calls = 1 } = {}) => {
+    turnstile.reply = reply;
+    const r = await send(JSON.stringify({ turnstileToken: TEST_TOKEN, ...booking(changes) }), undefined, headers);
+    turnstile.reply = null;
+    const wanted = { 403: REFUSED, 503: UNAVAILABLE }[status];
+    check(
+      `${label} (${status})`,
+      r.status === status &&
+        (wanted ? same(r.json, wanted) : r.json.success === true) &&
+        inserted.length === (status === 201 ? 1 : 0) &&
+        turnstile.calls.length === calls,
+      `${r.status} ${r.text} calls ${turnstile.calls.length}`
+    );
+    return r;
+  };
+  const answer = (body, init) => () => Response.json(body, init);
+  const solvedOn = (hostname) => answer({ success: true, hostname, "error-codes": [] });
+
+  for (const token of [undefined, null, "", 5, {}, [TEST_TOKEN], "x".repeat(2049)]) {
+    const label = typeof token === "string" ? `a ${token.length}-character token` : `token ${JSON.stringify(token)}`;
+    await outcome(label, 403, { changes: { turnstileToken: token }, calls: 0 });
+  }
+  await outcome("a forged token", 403, { changes: { turnstileToken: "forged" } });
+  for (const code of ["invalid-input-response", "timeout-or-duplicate"]) {
+    await outcome(code, 403, { reply: answer({ success: false, "error-codes": [code] }) });
+  }
+  for (const code of ["invalid-input-secret", "internal-error", "bad-request"]) {
+    await outcome(code, 503, { reply: answer({ success: false, "error-codes": [code] }) });
+  }
+  await outcome("Cloudflare cannot be reached", 503, { reply: async () => { throw new TypeError("fetch failed"); } });
+  await outcome("Cloudflare never answers", 503, {
+    reply: ({ signal }) => new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason))),
+  });
+  await outcome("a reply that is not JSON", 503, { reply: () => new Response("<html>") });
+  await outcome("a server error that claims success", 503, {
+    reply: answer({ success: true, hostname: TEST_HOSTNAME }, { status: 500 }),
+  });
+  for (const body of [null, [], {}, "yes", { success: "true", hostname: TEST_HOSTNAME }, { success: 1, hostname: TEST_HOSTNAME }, { success: false, hostname: TEST_HOSTNAME }, { hostname: TEST_HOSTNAME }]) {
+    await outcome(`the reply ${JSON.stringify(body)}`, 503, { reply: answer(body) });
+  }
+
+  const early = await post({ age: 0 });
+  check("invalid details are a 400 and never reach Cloudflare", early.status === 400 && same(early.json, INVALID) && turnstile.calls.length === 0);
+  const clean = await post({});
+  check("the booking is Pending and does not keep the token", clean.status === 201 && inserted[0].status === "Pending" && !JSON.stringify(inserted[0]).includes(TEST_TOKEN) && !("turnstileToken" in inserted[0]));
+  check("only the key and the token are sent to Cloudflare", same(turnstile.calls, [{ secret: TEST_SECRET, response: TEST_TOKEN }]));
+
+  console.log("\nSecurity check: where it was solved");
+  const withHosts = async (list, run) => {
+    process.env.TURNSTILE_ALLOWED_HOSTNAMES = list;
+    await run();
+    process.env.TURNSTILE_ALLOWED_HOSTNAMES = TEST_HOSTNAME;
+  };
+  await withHosts("localhost", async () => {
+    await outcome("localhost", 201, { reply: solvedOn("localhost") });
+    await outcome("LOCALHOST", 201, { reply: solvedOn("LOCALHOST") });
+    for (const name of ["evil.com", "localhost.evil.com", "evil-localhost", "www.localhost", "127.0.0.1", "localhost,evil.com", " localhost", "", null, undefined, 5, ["localhost"]]) {
+      await outcome(`solved on ${JSON.stringify(name)}`, 403, { reply: solvedOn(name) });
+    }
+    await outcome("Cloudflare's test keys, in the normal setup", 403);
+    await outcome("a request that claims to be from localhost", 403, {
+      reply: solvedOn("evil.com"),
+      changes: { hostname: "localhost" },
+      headers: { origin: "http://localhost:5173", referer: "http://localhost:5173/", "x-forwarded-host": "localhost" },
+    });
+    await outcome("a request that claims to be from elsewhere", 201, {
+      reply: solvedOn("localhost"),
+      changes: { hostname: "evil.com" },
+      headers: { origin: "https://evil.com", referer: "https://evil.com/" },
+    });
+  });
+  await withHosts(" Clinic.example , ,localhost ", async () => {
+    await outcome("the first of several names", 201, { reply: solvedOn("clinic.example") });
+    await outcome("the last of several names", 201, { reply: solvedOn("localhost") });
+    await outcome("www. of a listed name", 403, { reply: solvedOn("www.clinic.example") });
+  });
+  for (const list of ["", " ", ",", " , ,"]) {
+    await withHosts(list, () => outcome(`the list ${JSON.stringify(list)}`, 503, { calls: 0 }));
+  }
+
+  console.log("\nSecurity check: no way around it");
+  const environment = process.env.NODE_ENV;
+  for (const mode of ["production", "development", "test", undefined]) {
+    if (mode) process.env.NODE_ENV = mode;
+    else delete process.env.NODE_ENV;
+    await outcome(`NODE_ENV ${mode}: no token`, 403, { changes: { turnstileToken: undefined }, calls: 0 });
+    delete process.env.TURNSTILE_ALLOWED_HOSTNAMES;
+    await outcome(`NODE_ENV ${mode}: no list`, 503, { calls: 0 });
+    process.env.TURNSTILE_ALLOWED_HOSTNAMES = TEST_HOSTNAME;
+    delete process.env.TURNSTILE_SECRET_KEY;
+    await outcome(`NODE_ENV ${mode}: no key`, 503, { calls: 0 });
+    process.env.TURNSTILE_SECRET_KEY = TEST_SECRET;
+  }
+  if (environment === undefined) delete process.env.NODE_ENV;
+  else process.env.NODE_ENV = environment;
+  console.error = realError;
+  check("every refusal is logged without the token or the key", logged.length > 0 && !/DUMMY|forged|xxxx|0x0000|1x0000/i.test(logged.join()));
+
+  const usedByServer = new Set();
+  const follow = (url) => {
+    if (usedByServer.has(url.href)) return;
+    usedByServer.add(url.href);
+    for (const [, path] of fs.readFileSync(url, "utf8").matchAll(/(?:from|import)\s*\(?\s*["'](\.[^"']+)["']/g)) follow(new URL(path, url));
+  };
+  follow(new URL("../server.js", import.meta.url));
+  const files = [...usedByServer];
+  check("the server uses the real check and no test script", files.some((f) => f.endsWith("/utils/turnstile.js")) && !files.some((f) => f.includes("/scripts/")), files.join());
+  const settings = new Set(fs.readFileSync(new URL("../utils/turnstile.js", import.meta.url), "utf8").match(/process\.env\.\w+|process\.env(?!\.)/g));
+  check("the check has only its two settings", same([...settings].sort(), ["process.env.TURNSTILE_ALLOWED_HOSTNAMES", "process.env.TURNSTILE_SECRET_KEY"]), [...settings].join());
 
   console.log("\nUnexpected failures");
   insertError = new Error("secret-host.example.net refused the connection");

@@ -1,123 +1,88 @@
-import { motion } from 'framer-motion'
-import { CalendarCheck, PhoneCall, Cross, Check } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Phone } from 'lucide-react'
 import Button from './Button.jsx'
-import { doctor } from '../data/clinicInfo.js'
+import ClinicHours from './ClinicHours.jsx'
+import { doctor, clinic } from '../data/clinicInfo.js'
 import { useLanguage } from "../context/LanguageContext";
 import { translations } from "../data/translations";
 
-
+/** Laid out like the doctor's letterhead: name, degrees, specialty, hours, address. */
 export default function HeroSection() {
   const { language } = useLanguage();
   const t = translations[language];
 
-  const trustBadges = [
-  t.qualification1,
-  t.qualification2,
-  t.qualification3,
-];
-
   return (
-    <section className="relative overflow-hidden bg-clinic-fog">
-      {/* signature background: oversized medical cross, faint, upper-right */}
-      <div className="pointer-events-none absolute -top-16 -right-24 opacity-[0.05] rotate-12 hidden md:block">
-        <Cross size={420} strokeWidth={1} className="text-clinic-navy" />
+    <section className="container-clinic !px-0 md:!px-10 grid grid-cols-1 md:grid-cols-[1.45fr_1fr] md:gap-x-8 lg:gap-x-16">
+      <div className="relative w-full h-[17.5rem] md:h-0 md:min-h-full md:col-start-2 md:row-start-1 lg:row-span-2">
+        <span aria-hidden="true" className="photo-mount hidden md:block" />
+        <div className="absolute inset-0 overflow-hidden">
+          <img
+            src={doctor.photo}
+            alt={`${t.doctorName}, ${t.heroBadge}`}
+            width="960"
+            height="1280"
+            loading="eager"
+            fetchpriority="high"
+            className="about-settle absolute inset-0 w-full h-full object-cover object-[0%_9%] md:object-[35%_0%] xl:object-left-top"
+          />
+        </div>
       </div>
-      <div className="pointer-events-none absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-clinic-sky/10 blur-3xl" />
 
-      <div className="container-clinic relative grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-14 lg:gap-10 items-center py-16 md:py-24 lg:py-28">
-        {/* Left: copy */}
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: 'easeOut' }}
-          className="flex flex-col gap-6 max-w-xl"
-        >
-          <span className="eyebrow w-fit">
-            <Cross size={13} strokeWidth={3} />
-            {t.heroBadge}
-          </span>
+      <div className="px-5 md:px-0 pt-6 md:pt-10 md:col-start-1 md:row-start-1">
+        <h1 className="about-rise text-[2.5rem] md:text-[4rem] leading-[1.1] font-extrabold tracking-[-0.02em]">
+          {t.doctorName}
+        </h1>
+        <div aria-hidden="true" className="relative">
+          <span className="signature-rule absolute left-0 top-[5px] md:top-[9px] w-14 h-0.5 bg-madder" />
+        </div>
+        <ul className="about-rise-soft mt-3 md:mt-5 text-lg md:text-[1.375rem] leading-snug text-ink">
+          {t.qualifications.map(({ degree, institute }) => (
+            <li key={degree}>
+              <span className="font-semibold">{degree}</span>
+              {institute && <span className="text-muted">, {institute}</span>}
+            </li>
+          ))}
+        </ul>
+        <p className="about-rise-soft mt-2 text-lg md:text-[1.375rem] leading-snug text-ink">{t.heroBadge}</p>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-[3.1rem] font-display font-semibold leading-[1.15] text-clinic-navy">
-            {t.heroTitle}
-          </h1>
+        <p className="about-rise-soft mt-6 text-lg leading-relaxed text-muted max-w-[34rem]">{t.heroDescription}</p>
 
-          <p className="text-base md:text-lg text-clinic-ink/70 leading-relaxed">
-            {t.heroDescription} 
-          </p>
+        {/* On phones the fixed bar at the bottom holds these two actions. */}
+        <div className="hidden md:flex flex-wrap gap-3 mt-7">
+          <Button as={Link} to="/appointment">{t.bookAppointment}</Button>
+          <Button as="a" href={`tel:${clinic.phone}`} variant="outline" icon={Phone} iconPosition="left">
+            {clinic.phoneDisplay}
+          </Button>
+        </div>
+      </div>
 
-          <div className="flex flex-wrap items-center gap-4 pt-2">
-            <Button as="a" href="/appointment" variant="primary" icon={CalendarCheck}>
-              Book Appointment
-            </Button>
-            <Button
-              as="a"
-              href="/contact"
-              variant="outline"
-              icon={PhoneCall}
-              iconPosition="left"
-            >
-              {t.contactClinic}
-            </Button>
+      <div className="px-5 md:px-0 pt-9 md:col-span-2 lg:col-span-1 lg:col-start-1 grid grid-cols-1 sm:grid-cols-[1.45fr_1fr] gap-8 sm:gap-10">
+        <div>
+          <h2 className="font-body font-semibold text-lg mb-2">{t.clinicTimingsLabel}</h2>
+          <div className="relative">
+            <ClinicHours />
+            <span aria-hidden="true" className="lead-rule" />
           </div>
-
-          <ul className="flex flex-col sm:flex-row flex-wrap gap-x-6 gap-y-2.5 pt-4">
-            {trustBadges.map((badge) => (
-              <li key={badge} className="flex items-center gap-2 text-sm text-clinic-ink/70">
-                <Check size={16} className="text-clinic-teal shrink-0" strokeWidth={2.5} />
-                {badge}
-              </li>
-            ))}
-          </ul>
-        </motion.div>
-
-        {/* Right: doctor photo */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.94 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, ease: 'easeOut', delay: 0.15 }}
-          className="relative mx-auto lg:mx-0 w-full max-w-sm"
-        >
-          <div className="absolute -inset-4 rounded-[2rem] bg-clinic-gradient opacity-15 blur-xl animate-pulseSlow" />
-          <div className="relative rounded-[2rem] overflow-hidden shadow-floating border-4 border-white">
-            <img
-              src={doctor.photo}
-              alt={`${doctor.name}, ${doctor.specialty}`}
-              width="384"
-              height="480"
-              loading="eager"
-              fetchpriority="high"
-              decoding="async"
-              className="w-full h-[420px] md:h-[480px] object-cover object-top"
-            />
+        </div>
+        <div>
+          <h2 className="font-body font-semibold text-lg mb-2">{t.clinicAddressTitle}</h2>
+          <div className="relative">
+            <address className="not-italic border-t border-line pt-3 leading-relaxed">
+              {t.addressLines.map((line) => (
+                <span key={line} className="block">{line}</span>
+              ))}
+            </address>
+            <span aria-hidden="true" className="lead-rule" />
           </div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.6 }}
-            className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-[92%] bg-white rounded-2xl shadow-floating px-5 py-4 flex items-start gap-3"
+          <a
+            href="https://maps.google.com/?q=Lily+416,+Talpuri+A+Block,+Bhilai,+Chhattisgarh"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-link mt-1"
           >
-            <span className="w-10 h-10 rounded-full bg-clinic-fog flex items-center justify-center shrink-0 mt-0.5">
-              <Cross size={18} className="text-clinic-navy" strokeWidth={2.25} />
-            </span>
-            <div className="leading-tight">
-              <p className="font-display font-semibold text-clinic-navy text-sm md:text-base">
-                {doctor.name}
-              </p>
-              <p className="text-xs md:text-sm text-clinic-ink/70 mt-1">
-                {doctor.qualificationsShort}
-              </p>
-              <p className="text-[0.7rem] md:text-xs text-clinic-teal font-medium mt-0.5">
-                {doctor.institute}
-              </p>
-              <p className="text-[0.7rem] md:text-xs text-clinic-ink/60 mt-1.5">
-                {doctor.specializations[0]} &bull; {doctor.specializations[1]}
-                <br />
-                Laparoscopic &amp; Transplant Surgeon
-              </p>
-            </div>
-          </motion.div>
-        </motion.div>
+            {t.openInGoogleMaps}
+          </a>
+        </div>
       </div>
     </section>
   )

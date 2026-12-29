@@ -3,38 +3,179 @@
 @tailwind utilities;
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
+  :root {
+    --ivory: 245 242 236;
+    --stone: 234 232 224;
+    --fog: 234 232 224;
+    --sage: 228 236 230;
+    --indigo: 37 47 85;
+    --madder: 140 70 82;
+    --line: 201 197 184;
+  }
+
+  /* The admin area keeps its original colours, on the page behind it too. */
+  :is(.admin-colours, :root:has(.admin-colours)) {
+    --ivory: 255 255 255;
+    --stone: 230 232 226;
+    --fog: 243 244 241;
+    --indigo: 38 48 94;
+    --madder: 154 33 69;
+    --line: 201 205 196;
+  }
+
+  /* The footer keeps its original navy. */
+  footer {
+    --indigo: 38 48 94;
   }
 
   body {
-    @apply font-body text-clinic-ink antialiased;
-    background-color: #ffffff;
+    @apply font-body text-ink antialiased;
+    background-color: rgb(var(--ivory));
+    /* viewport-fit=cover: keep content clear of the notch in landscape. */
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
   }
 
   h1, h2, h3, h4 {
-    @apply font-display text-clinic-navy;
+    @apply font-display text-indigo;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   ::selection {
-    background-color: #4FA9D6;
+    background-color: rgb(var(--indigo));
     color: #ffffff;
   }
 
   :focus-visible {
-    outline: 2px solid #1E8A82;
+    outline: 2px solid rgb(var(--madder));
     outline-offset: 3px;
+  }
+  /* Burgundy does not show on navy. */
+  footer :focus-visible,
+  .bg-clinic-gradient :focus-visible,
+  .react-datepicker__navigation:focus-visible {
+    outline-color: #ffffff;
+  }
+
+  /* A thin line where stone meets ivory. A shadow takes no space, so nothing moves. */
+  section.bg-stone {
+    --top: 0 0 transparent;
+    --bottom: 0 0 transparent;
+    box-shadow: var(--top), var(--bottom);
+  }
+  section + section.bg-stone {
+    --top: inset 0 1px rgb(var(--line));
+  }
+  section.bg-stone:not(:last-child) {
+    --bottom: inset 0 -1px rgb(var(--line));
   }
 }
 
 @layer components {
   .container-clinic {
-    @apply max-w-7xl mx-auto px-6 md:px-10;
+    @apply max-w-[1280px] mx-auto px-5 md:px-10;
   }
 
   .eyebrow {
-    @apply inline-flex items-center gap-2 text-xs md:text-sm font-label font-semibold tracking-[0.18em] uppercase text-clinic-teal;
+    @apply inline-flex items-center gap-2 text-sm font-label font-semibold text-muted;
   }
+
+  .text-link {
+    @apply inline-flex items-center gap-2 min-h-[44px] font-semibold text-indigo underline underline-offset-4 decoration-line decoration-2;
+    position: relative;
+  }
+  /* On hover, burgundy draws over the grey underline. */
+  .text-link::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: calc(50% + 8px);
+    height: 2px;
+    background-color: rgb(var(--madder));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .text-link:hover::after {
+      transform: none;
+    }
+  }
+
+  /* Burgundy start of a divider: marks the facts visitors look up. */
+  .lead-rule {
+    @apply absolute left-0 top-0 w-10 h-0.5 bg-madder;
+  }
+
+  /* Stone panel behind the Home photo, showing to its left and below. */
+  .photo-mount {
+    --offset: 8px;
+    @apply absolute inset-0 bg-stone;
+    translate: calc(-1 * var(--offset)) var(--offset);
+  }
+  @screen lg {
+    .photo-mount {
+      --offset: 10px;
+    }
+  }
+
+  /* The shirt stripe: once, at the top of each public page. */
+  .shirt-stripe {
+    height: 10px;
+    background: linear-gradient(rgb(var(--indigo)) 0 5px, rgb(var(--ivory)) 5px 7px, rgb(var(--madder)) 7px 10px);
+  }
+}
+
+/* Home and About introductions. No text or photo starts hidden: only small movements, and none with reduced motion.
+   Not "both": an animation held at its end leaves the photo slightly soft. */
+@media (prefers-reduced-motion: no-preference) {
+  .about-rise {
+    animation: about-rise 500ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  }
+  .about-rise-soft {
+    animation: about-rise-soft 450ms 60ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  }
+  .about-settle {
+    animation: about-settle 700ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  }
+  .signature-rule {
+    transform-origin: left;
+    animation: draw-rule 450ms 120ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  }
+  .photo-mount {
+    animation: mount-out 600ms 150ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  }
+}
+@keyframes about-rise {
+  from { transform: translateY(12px); }
+}
+@keyframes about-rise-soft {
+  from { transform: translateY(6px); }
+}
+@keyframes about-settle {
+  from { transform: scale(1.03); }
+}
+@keyframes draw-rule {
+  from { transform: scaleX(0); }
+}
+/* Starts exactly behind the photo. */
+@keyframes mount-out {
+  from { translate: 0 0; }
+}
+
+/* Devanagari needs room above and below the line, and letter-spacing breaks words apart. */
+:lang(hi) :is(h1, h2, h3, h4) {
+  line-height: 1.4;
+}
+:lang(hi) :is(p, li, dd) {
+  line-height: 1.7;
+}
+[class]:lang(hi) {
+  letter-spacing: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -44,7 +185,6 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }
 
@@ -53,14 +193,14 @@
 /* Scoped under .clinic-datepicker so nothing above is affected.     */
 /* ---------------------------------------------------------------- */
 .clinic-datepicker .react-datepicker {
-  font-family: 'Inter', sans-serif;
-  border: 1px solid #E7EEF2;
-  border-radius: 1rem;
-  box-shadow: 0 20px 60px -15px rgba(11, 53, 86, 0.28);
+  font-family: 'Mukta', sans-serif;
+  border: 1px solid rgb(var(--line));
+  border-radius: 8px;
+  box-shadow: 0 16px 40px -12px rgba(28, 34, 56, 0.3);
   overflow: hidden;
 }
 .clinic-datepicker .react-datepicker__header {
-  background-color: #0B3556;
+  background-color: rgb(var(--indigo));
   border-bottom: none;
   padding-top: 1rem;
 }
@@ -69,19 +209,22 @@
   color: #ffffff;
 }
 .clinic-datepicker .react-datepicker__day {
-  border-radius: 9999px;
-  color: #132B3B;
+  border-radius: 4px;
+  color: #1C2238;
 }
-.clinic-datepicker .react-datepicker__day:hover {
-  background-color: #F4F7F9;
+/* The extra class outranks the date picker's own hover colours. */
+.clinic-datepicker .react-datepicker .react-datepicker__day:not([aria-disabled='true']):hover {
+  background-color: rgb(var(--sage));
 }
 .clinic-datepicker .react-datepicker__day--selected,
-.clinic-datepicker .react-datepicker__day--keyboard-selected {
-  background-color: #1E8A82;
+.clinic-datepicker .react-datepicker .react-datepicker__day--selected:not([aria-disabled='true']):hover,
+.clinic-datepicker .react-datepicker__day--keyboard-selected,
+.clinic-datepicker .react-datepicker .react-datepicker__day--keyboard-selected:not([aria-disabled='true']):hover {
+  background-color: rgb(var(--indigo));
   color: #ffffff;
 }
 .clinic-datepicker .react-datepicker__day--disabled {
-  color: #cbd5d9;
+  color: #7C8291;
 }
 .clinic-datepicker .react-datepicker__navigation-icon::before {
   border-color: #ffffff;
@@ -93,7 +236,7 @@
 .shimmer {
   position: relative;
   overflow: hidden;
-  background-color: #E7EEF2;
+  background-color: rgb(var(--stone));
 }
 .shimmer::after {
   content: '';

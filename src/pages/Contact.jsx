@@ -6,7 +6,6 @@ import {
   Building2,
   Clock3,
   PhoneCall,
-  Cross,
 } from 'lucide-react'
 import SectionTitle from '../components/SectionTitle.jsx'
 import Button from '../components/Button.jsx'
@@ -23,7 +22,7 @@ function InfoCard({ icon: Icon, title, index, children }) {
       viewport={{ once: true, amount: 0.3 }}
       transition={{ duration: 0.5, delay: index * 0.08, ease: 'easeOut' }}
       whileHover={{ y: -6 }}
-      className="group rounded-clinic bg-white border border-clinic-mist p-7 shadow-card hover:shadow-floating transition-shadow duration-300"
+      className="group rounded-clinic bg-white border border-clinic-mist p-7 shadow-card"
     >
       <div className="w-12 h-12 rounded-xl bg-clinic-fog flex items-center justify-center mb-5 group-hover:bg-clinic-navy transition-colors duration-300">
         <Icon size={22} strokeWidth={2} className="text-clinic-navy group-hover:text-white transition-colors duration-300" />
@@ -50,10 +49,7 @@ export default function Contact() {
   return (
     <>
       {/* Intro */}
-      <section className="relative overflow-hidden bg-clinic-fog">
-        <div className="pointer-events-none absolute -top-20 -right-24 opacity-[0.05] rotate-12 hidden md:block">
-          <Cross size={380} strokeWidth={1} className="text-clinic-navy" />
-        </div>
+      <section className="bg-stone">
         <div className="container-clinic relative py-16 md:py-24">
           <SectionTitle
             eyebrow={t.getInTouchEyebrow}
@@ -71,7 +67,7 @@ export default function Contact() {
       </section>
 
       {/* Info cards */}
-      <section className="bg-white">
+      <section>
         <div className="container-clinic py-16 md:py-24">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <InfoCard icon={Stethoscope} title={doctor.name} index={0}>
@@ -110,7 +106,7 @@ export default function Contact() {
       </section>
 
       {/* Call + Map */}
-      <section className="bg-clinic-fog">
+      <section className="bg-stone">
         <div className="container-clinic py-16 md:py-24 grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
           {/* Call the clinic */}
           <motion.div

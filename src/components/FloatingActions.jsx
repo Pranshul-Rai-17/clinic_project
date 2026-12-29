@@ -1,27 +1,29 @@
-import { motion } from 'framer-motion'
+import { Link, useLocation } from 'react-router-dom'
 import { Phone } from 'lucide-react'
+import Button from './Button.jsx'
 import { clinic } from '../data/clinicInfo.js'
+import { useLanguage } from '../context/LanguageContext'
+import { translations } from '../data/translations'
 
 /**
- * Fixed-position Call button, visible on every page.
- * Sits above page content (z-40), below the sticky navbar (z-50) and
- * below modals (z-100).
+ * Phone-only bar with the two main actions. Sits above page content (z-40),
+ * below the sticky navbar (z-50) and modals (z-100). The footer leaves room for it.
  */
 export default function FloatingActions() {
+  const { language } = useLanguage()
+  const t = translations[language]
+  const isBooking = useLocation().pathname === '/appointment'
+
   return (
-    <div className="fixed bottom-6 right-5 md:bottom-8 md:right-8 z-40 flex flex-col items-end gap-3">
-      <motion.a
-        href={`tel:${clinic.phone}`}
-        aria-label="Call the clinic"
-        initial={{ opacity: 0, scale: 0.5, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 1.15, type: 'spring', stiffness: 260, damping: 18 }}
-        whileHover={{ scale: 1.08, y: -2 }}
-        whileTap={{ scale: 0.94 }}
-        className="w-14 h-14 rounded-full bg-clinic-navy shadow-floating flex items-center justify-center text-white"
-      >
-        <Phone size={22} strokeWidth={2.25} />
-      </motion.a>
+    <div className="md:hidden fixed inset-x-0 bottom-0 z-40 flex gap-3 border-t border-line bg-ivory px-5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+      <Button as="a" href={`tel:${clinic.phone}`} variant="outline" icon={Phone} iconPosition="left" className="flex-1 !px-3 whitespace-nowrap">
+        {t.callLabel}
+      </Button>
+      {!isBooking && (
+        <Button as={Link} to="/appointment" className="flex-[2] !px-3">
+          {t.bookAppointment}
+        </Button>
+      )}
     </div>
   )
 }

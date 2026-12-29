@@ -6,29 +6,29 @@ export const translations = {
     faq: "FAQ",
     contact: "Contact",
     bookAppointment: "Book Appointment",
+    doctorName: "Dr. Pramod Kumar Rai",
+    clinicTagline: "Urology Clinic",
+    todayLabel: "Today",
+    // Same order as `timings` in clinicInfo.js.
+    timingDays: ["Monday – Saturday", "Sunday"],
+    addressLines: ["Lily 416", "Talpuri A Block", "Bhilai, Chhattisgarh"],
     heroBadge: "Consultant Urologist • Bhilai",
-    heroTitle: "Comprehensive Urological Care in Bhilai",
     heroDescription: "Dr. Pramod Kumar Rai provides consultation, diagnosis and treatment for kidney, bladder, prostate, urinary tract and male reproductive health conditions. Consultations are available at the private clinic as well as Jawaharlal Nehru Hospital (JLN), Sector 9, Bhilai.",
-    contactClinic: "Contact Clinic",
-    qualification1: "MBBS | MS | M.Ch. (Urology)",
-    qualification2: "AIIMS, New Delhi",
-    qualification3: "JLN Hospital, Sector 9, Bhilai",
+    // No institution for the MS until it is verified.
+    qualifications: [
+      { degree: "MBBS", institute: "BHU", description: "Bachelor of Medicine, Bachelor of Surgery — foundational medical degree." },
+      { degree: "MS", description: "Master of Surgery, building specialized surgical training and expertise." },
+      { degree: "M.Ch. (Urology)", institute: "AIIMS, New Delhi", description: "Magister Chirurgiae in Urology." }
+    ],
     readFullProfile: "Read Full Profile",
     viewAllServices: "View All Services",
     viewAllFaqs: "View All FAQs",
-    aboutTheDoctorEyebrow: "About the Doctor",
-    qualificationsHeading: "Qualifications",
     areasOfExpertise: "Areas of Expertise",
-    planYourVisitEyebrow: "Plan Your Visit",
-    clinicInformationTitle: "Clinic Information",
-    clinicInformationSubtitle: "Everything you need to know to reach the clinic and plan your visit.",
     clinicAddressTitle: "Clinic Address",
-    appointmentContactTitle: "Appointment Contact",
     currentHospitalTitle: "Current Hospital",
-    consultationHoursTitle: "Consultation Hours",
-    preparationEyebrow: "Preparation",
+    hospitalName: "Jawaharlal Nehru Hospital (JLN)",
+    hospitalLocation: "Sector 9, Bhilai",
     beforeYourVisitTitle: "Before Your Visit",
-    beforeYourVisitSubtitle: "A few simple steps to help your consultation go smoothly.",
     beforeVisitTips: [
       "Carry previous prescriptions, if available.",
       "Bring previous investigation reports or scans.",
@@ -37,14 +37,10 @@ export const translations = {
       "Contact the clinic in advance if you need to cancel or reschedule.",
       "Carry a valid phone number for appointment confirmation."
     ],
-    commonQuestionsEyebrow: "Common Questions",
     faqTitle: "Frequently Asked Questions",
-    homeFaqSubtitle: "A few things patients often ask before their first appointment.",
-    homeAboutBio: "Dr. Pramod Kumar Rai holds an MBBS, MS, and M.Ch. in Urology from the All India Institute of Medical Sciences (AIIMS), New Delhi. He practices as a urologist, andrologist, laparoscopic surgeon, and transplant surgeon, currently based at Jawaharlal Nehru Hospital (JLN), Sector 9, Bhilai, in addition to the private clinic.",
+    homeAboutBio: "Dr. Pramod Kumar Rai completed an MBBS at BHU and an M.Ch. in Urology at the All India Institute of Medical Sciences (AIIMS), New Delhi, and also holds an MS. He practices as a urologist, andrologist, laparoscopic surgeon, and transplant surgeon, currently based at Jawaharlal Nehru Hospital (JLN), Sector 9, Bhilai, in addition to the private clinic.",
     aboutHeadingTemplate: "About {name}",
-    areasOfPracticeEyebrow: "Areas of Practice",
     homeServicesTitle: "Conditions treated at this clinic",
-    homeServicesSubtitle: "An overview of the urological and andrological conditions evaluated and treated here. See all services for details.",
     homeServices: [
       {
         title: "Kidney Stone Care",
@@ -71,27 +67,10 @@ export const translations = {
         description: "Gentle, precise care for congenital and developmental urological conditions in children."
       }
     ],
-    bookConsultationHeading: "Book a Consultation",
-    bookConsultationDesc: "Appointments can be booked online, or by contacting the clinic directly during consultation hours.",
-    aboutBioPara1Template: "{name} is a qualified urologist, andrologist, laparoscopic surgeon, and transplant surgeon, holding an MBBS, MS, and M.Ch. in Urology from the All India Institute of Medical Sciences (AIIMS), New Delhi.",
+    aboutBioPara1Template: "{name} is a qualified urologist, andrologist, laparoscopic surgeon, and transplant surgeon, with an MBBS from BHU, an MS, and an M.Ch. in Urology from the All India Institute of Medical Sciences (AIIMS), New Delhi.",
     aboutBioPara2: "He currently practices at Jawaharlal Nehru Hospital (JLN), Sector 9, Bhilai, where he provides specialized urological and andrological care, including laparoscopic and transplant surgery, to patients across the region.",
     academicQualificationsEyebrow: "Academic Qualifications",
-    aboutQualTitle: "Trained at one of India's foremost medical institutes",
     aboutQualSubtitle: "A foundation built through formal medical and surgical training, culminating in specialized urological qualification at AIIMS, New Delhi.",
-    qualificationCards: [
-      {
-        title: "MBBS",
-        description: "Bachelor of Medicine, Bachelor of Surgery — foundational medical degree."
-      },
-      {
-        title: "MS",
-        description: "Master of Surgery, building specialized surgical training and expertise."
-      },
-      {
-        title: "M.Ch. (Urology)",
-        description: "Magister Chirurgiae in Urology, completed at AIIMS, New Delhi."
-      }
-    ],
     aboutExpertiseTitle: "Specialized across four disciplines of urological care",
     aboutExpertiseSubtitle: "Each area reflects a distinct facet of practice, from general urology to advanced surgical procedures.",
     expertiseCards: [
@@ -112,7 +91,6 @@ export const translations = {
         description: "Surgical expertise in renal transplantation procedures."
       }
     ],
-    guidingPrinciplesEyebrow: "Guiding Principles",
     guidingPrinciplesTitle: "What this practice stands for",
     missionVisionCards: [
       {
@@ -128,49 +106,73 @@ export const translations = {
         description: "Every consultation is approached individually — listening first, explaining clearly, and involving the patient in each treatment decision."
       }
     ],
-    servicesPageTitle: "Urological care, organized around what brings patients in",
-    servicesPageSubtitle: "Ten focused areas of practice, from routine consultation to specialized surgical concerns — each explained plainly, with a clear next step.",
-    fullServices: [
+    servicesPageTitle: "Urology services at this clinic",
+    servicesPageSubtitle: "Consultation, diagnosis and treatment for kidney, bladder, prostate, urinary tract and male reproductive health conditions.",
+    serviceGroups: [
       {
-        title: "Kidney Stone Treatment",
-        description: "Diagnosis and management of renal and ureteric stones, from medical therapy to advanced stone-removal procedures."
+        id: "kidney-bladder",
+        title: "Kidney and bladder",
+        services: [
+          {
+            title: "Kidney Stone Treatment",
+            description: "Diagnosis and treatment of stones in the kidney and ureter, with medicines or a procedure where needed.",
+          },
+          {
+            title: "Kidney & Bladder Diseases",
+            description: "Assessment and treatment of other conditions affecting the kidneys and bladder.",
+          },
+        ],
       },
       {
-        title: "Urinary Tract Infection (UTI)",
-        description: "Assessment and treatment of recurrent and acute urinary tract infections in men, women, and children."
+        id: "urinary",
+        title: "Urinary symptoms and infection",
+        services: [
+          {
+            title: "Urinary Tract Infection (UTI)",
+            description: "Assessment and treatment of urinary infections, including those that keep coming back.",
+          },
+          {
+            title: "Blood in Urine (Hematuria)",
+            description: "Investigation to find the cause of blood in the urine, and treatment based on the findings.",
+          },
+          {
+            title: "Urinary Incontinence",
+            description: "Assessment and treatment of urine leakage and bladder control problems.",
+          },
+        ],
       },
       {
-        title: "Prostate Disorders",
-        description: "Evaluation and treatment of BPH, prostatitis, and other prostate concerns affecting urinary comfort."
+        id: "prostate-mens-health",
+        title: "Prostate and men's health",
+        services: [
+          {
+            title: "Prostate Disorders",
+            description: "Assessment and treatment of an enlarged prostate (BPH), prostatitis and other prostate problems that affect passing urine.",
+          },
+          {
+            title: "Male Infertility",
+            description: "Assessment and treatment planning for men with fertility concerns.",
+          },
+          {
+            title: "Erectile Dysfunction",
+            description: "Confidential consultation and treatment for erectile and sexual health concerns.",
+          },
+        ],
       },
       {
-        title: "Male Infertility",
-        description: "Andrological evaluation and treatment planning for men experiencing fertility concerns."
+        id: "consultations",
+        title: "Consultations",
+        services: [
+          {
+            title: "General Urology Consultation",
+            description: "A consultation for any urological symptom or concern, to decide the next step.",
+          },
+          {
+            title: "Follow-up Consultation",
+            description: "A review of progress and treatment for patients already under care.",
+          },
+        ],
       },
-      {
-        title: "Erectile Dysfunction",
-        description: "Confidential consultation and evidence-based treatment for erectile and sexual health concerns."
-      },
-      {
-        title: "Urinary Incontinence",
-        description: "Diagnosis and management of urinary leakage and bladder control conditions."
-      },
-      {
-        title: "Blood in Urine (Hematuria)",
-        description: "Investigation of hematuria to identify and treat the underlying urological cause."
-      },
-      {
-        title: "Kidney & Bladder Diseases",
-        description: "Comprehensive care for a range of structural and functional kidney and bladder conditions."
-      },
-      {
-        title: "General Urology Consultation",
-        description: "A thorough consultation for any urological symptom or concern, with clear next steps."
-      },
-      {
-        title: "Follow-up Consultation",
-        description: "Continued monitoring and treatment review for patients already under care."
-      }
     ],
     notSureServiceHeading: "Not sure which service fits your symptoms?",
     notSureServiceDesc: "A general consultation is the simplest way to find out.",
@@ -181,6 +183,7 @@ export const translations = {
     appointmentPanelDesc: "Please complete the form below to book your appointment. Please visit the clinic only after your appointment is confirmed.",
     clinicTimingsLabel: "Clinic Timings",
     appointmentPrivacyNote: "Your information is only used to confirm and manage your appointment.",
+    appointmentFormHeading: "Book an Appointment",
     fullNameLabel: "Full Name",
     fullNamePlaceholder: "e.g. Ramesh Sahu",
     fullNameRequired: "Full name is required",
@@ -235,6 +238,7 @@ export const translations = {
     reasonRequired: "Please share a reason for your visit",
     moreDetailRequired: "Please add a little more detail",
     existingPatientLabel: "Existing Patient?",
+    existingPatientRequired: "Please select Yes or No",
     yes: "Yes",
     no: "No",
     submitting: "Submitting…",
@@ -246,9 +250,13 @@ export const translations = {
     yearsAbbrev: "yrs",
     existingPatientBadge: "Existing Patient",
     newPatientBadge: "New Patient",
-    appointmentSuccessTitle: "Appointment Submitted Successfully",
+    appointmentSuccessTitle: "Appointment request received.",
+    appointmentPendingStatus: "Status: Pending confirmation.",
+    appointmentPendingAdvice: "Please visit the clinic only after your appointment is confirmed.",
+    turnstileIncomplete: "Please complete the security check.",
+    turnstileFailed: "The security check did not succeed. Please try again.",
+    turnstileUnavailable: "The security check is not available. Please reload the page or call the clinic.",
     bookingConflict: "We could not complete this booking. Please try another session or date, or contact the clinic.",
-    thankYouForChoosingTemplate: "Thank you for choosing {name}.",
     patientNameLabel: "Patient Name",
     phoneNumberLabel: "Phone Number",
     preferredTimeLabel: "Preferred Time",
@@ -271,11 +279,12 @@ export const translations = {
     trackRefresh: "Refresh",
     trackCall: "Call the clinic",
     trackLinkLabel: "Your private tracking link",
+    closeLabel: "Close",
     trackCopy: "Copy link",
     trackCopied: "Copied",
     trackOpen: "Open",
     trackSaveTitle: "Save your tracking link",
-    trackSaveDesc: "Your request is pending until the doctor confirms it. Save this private link to check the status. It cannot be shown again after you leave this page.",
+    trackSaveDesc: "Save this private link to check the status. It cannot be shown again after you leave this page.",
     existingPatientDetailLabel: "Existing Patient",
     dateSubmittedLabel: "Date Submitted",
     viewDetailsLabel: "View details",
@@ -289,44 +298,57 @@ export const translations = {
     phoneLabel: "Phone",
     findingClinicLabel: "Finding the clinic",
     findingClinicDescSuffix: "— look for the clinic signage near the Talpuri A Block main road.",
-    faqPageTitle: "Answers before you visit",
-    faqPageSubtitle: "Common questions from patients, answered plainly. Still unsure about something? Reach out directly and we'll help.",
+    faqPageSubtitle: "Answers about appointments, visiting the clinic and follow-up care.",
+    faqGroups: [
+      { id: "visits", title: "Appointments and visits" },
+      { id: "care", title: "Conditions and follow-up" },
+    ],
     stillHaveQuestionHeading: "Still have a question?",
-    stillHaveQuestionDesc: "Reach out directly — we're happy to help before you book.",
+    stillHaveQuestionDesc: "Call during clinic hours, or book an appointment.",
     faqs: [
       {
+        group: "care",
         question: "What conditions does a urologist treat?",
-        answer: "A urologist treats conditions affecting the kidneys, bladder, and urinary tract, along with male reproductive health concerns — including kidney stones, UTIs, prostate disorders, infertility, erectile dysfunction, incontinence, and hematuria."
+        answer: "A urologist treats conditions affecting the kidneys, bladder, and urinary tract, along with male reproductive health concerns — including kidney stones, UTIs, prostate disorders, infertility, erectile dysfunction, urine leakage, and blood in the urine."
       },
       {
+        group: "visits",
         question: "Do I need an appointment before visiting?",
-        answer: "Booking ahead is recommended so your slot is confirmed and wait times are minimized, but walk-ins are welcome within clinic hours based on availability."
+        answer: "Please book online or call the clinic first, and visit only after your appointment is confirmed."
       },
       {
+        group: "visits",
         question: "What should I bring to my consultation?",
         answer: "Bring any previous prescriptions, scan or lab reports, a list of current medications, and a note of your symptoms and when they started."
       },
       {
+        group: "visits",
         question: "What are the clinic timings?",
         answer: "Monday to Saturday: 7:30–8:30 AM and 8:00–9:00 PM. Sunday: 8:00–10:00 AM."
       },
       {
+        group: "care",
         question: "Are follow-up consultations available?",
         answer: "Yes. Follow-up consultations are available for patients already under treatment, to review progress and adjust care as needed."
       },
       {
+        group: "visits",
         question: "How can I contact the clinic?",
         answer: "Call the clinic directly during clinic hours, or request an appointment using the booking form on this website."
       }
     ],
     footerTagline: "Consultant urologist providing precise, unhurried urological care to patients across Bhilai and the wider Durg region.",
-    findClinicEyebrow: "Visit Us",
-    findClinicTitle: "Find Our Clinic",
-    findClinicDescription: "Visit Dr. Pramod Kumar Rai's Urology Clinic in Bhilai. You can use the map below for directions or open it directly in Google Maps.",
     openInGoogleMaps: "Open in Google Maps",
     visitClinicLabel: "Visit the Clinic",
     allRightsReserved: "All rights reserved.",
-    skipToMainContent: "Skip to main content"
+    skipToMainContent: "Skip to main content",
+    pageErrorTitle: "We couldn't open this page.",
+    pageErrorDesc: "Please try again in a moment, or return to Home.",
+    pageErrorDescHome: "Please try again in a moment.",
+    pageErrorAgain: "It still did not open. Please try again in a moment.",
+    pageErrorRetry: "Try again",
+    pageErrorTrying: "Trying…",
+    pageErrorHome: "Go to Home"
   },
 
   hi: {
@@ -336,29 +358,28 @@ export const translations = {
     faq: "प्रश्न",
     contact: "संपर्क",
     bookAppointment: "अपॉइंटमेंट बुक करें",
-    heroBadge: "परामर्शदाता मूत्ररोग विशेषज्ञ • भिलाई",
-    heroTitle: "भिलाई में सम्पूर्ण मूत्ररोग चिकित्सा",
+    doctorName: "डॉ. प्रमोद कुमार राय",
+    clinicTagline: "यूरोलॉजी क्लिनिक",
+    todayLabel: "आज",
+    // Same order as `timings` in clinicInfo.js.
+    timingDays: ["सोमवार – शनिवार", "रविवार"],
+    addressLines: ["लिली 416", "तालपुरी ए ब्लॉक", "भिलाई, छत्तीसगढ़"],
+    heroBadge: "कंसल्टेंट यूरोलॉजिस्ट • भिलाई",
     heroDescription: "डॉ. प्रमोद कुमार राय किडनी, मूत्राशय, प्रोस्टेट, मूत्र मार्ग तथा पुरुष प्रजनन स्वास्थ्य से जुड़ी बीमारियों के परामर्श, जाँच एवं उपचार प्रदान करते हैं। परामर्श निजी क्लिनिक तथा जवाहरलाल नेहरू अस्पताल (JLN), सेक्टर 9, भिलाई में उपलब्ध है।",
-    contactClinic: "क्लिनिक से संपर्क करें",
-    qualification1: "एमबीबीएस | एमएस | एम.सीएच. (यूरोलॉजी)",
-    qualification2: "एम्स, नई दिल्ली",
-    qualification3: "जेएलएन अस्पताल, सेक्टर 9, भिलाई",
+    qualifications: [
+      { degree: "एमबीबीएस", institute: "बीएचयू", description: "बैचलर ऑफ मेडिसिन, बैचलर ऑफ सर्जरी — मूलभूत चिकित्सा डिग्री।" },
+      { degree: "एमएस", description: "मास्टर ऑफ सर्जरी, विशेष शल्य प्रशिक्षण व दक्षता का निर्माण।" },
+      { degree: "एम.सीएच. (यूरोलॉजी)", institute: "एम्स, नई दिल्ली", description: "मैजिस्टर चिरुर्जी, यूरोलॉजी।" }
+    ],
     readFullProfile: "पूरी प्रोफ़ाइल देखें",
     viewAllServices: "सभी सेवाएँ देखें",
     viewAllFaqs: "सभी प्रश्न देखें",
-    aboutTheDoctorEyebrow: "डॉक्टर के बारे में",
-    qualificationsHeading: "योग्यताएँ",
     areasOfExpertise: "विशेषज्ञता के क्षेत्र",
-    planYourVisitEyebrow: "अपनी विज़िट की योजना बनाएं",
-    clinicInformationTitle: "क्लिनिक जानकारी",
-    clinicInformationSubtitle: "क्लिनिक तक पहुँचने और अपनी विज़िट की योजना बनाने के लिए ज़रूरी सभी जानकारी।",
     clinicAddressTitle: "क्लिनिक का पता",
-    appointmentContactTitle: "अपॉइंटमेंट संपर्क",
     currentHospitalTitle: "वर्तमान अस्पताल",
-    consultationHoursTitle: "परामर्श का समय",
-    preparationEyebrow: "तैयारी",
+    hospitalName: "जवाहरलाल नेहरू अस्पताल (JLN)",
+    hospitalLocation: "सेक्टर 9, भिलाई",
     beforeYourVisitTitle: "अपनी विज़िट से पहले",
-    beforeYourVisitSubtitle: "आपके परामर्श को सुचारू बनाने के लिए कुछ सरल कदम।",
     beforeVisitTips: [
       "यदि उपलब्ध हों तो पिछली दवाओं की पर्ची साथ लाएं।",
       "पिछली जांच रिपोर्ट या स्कैन साथ लाएं।",
@@ -367,140 +388,142 @@ export const translations = {
       "यदि रद्द या पुनर्निर्धारित करना हो तो पहले से क्लिनिक को सूचित करें।",
       "अपॉइंटमेंट पुष्टि के लिए एक वैध फ़ोन नंबर साथ रखें।"
     ],
-    commonQuestionsEyebrow: "सामान्य प्रश्न",
     faqTitle: "अक्सर पूछे जाने वाले प्रश्न",
-    homeFaqSubtitle: "मरीज़ अक्सर अपनी पहली अपॉइंटमेंट से पहले जो पूछते हैं।",
-    homeAboutBio: "डॉ. प्रमोद कुमार राय ने अखिल भारतीय आयुर्विज्ञान संस्थान (एम्स), नई दिल्ली से एमबीबीएस, एमएस तथा यूरोलॉजी में एम.सीएच. किया है। वे एक मूत्ररोग विशेषज्ञ, एंड्रोलॉजिस्ट, लैप्रोस्कोपिक सर्जन तथा प्रत्यारोपण सर्जन के रूप में कार्य करते हैं, और वर्तमान में निजी क्लिनिक के साथ-साथ जवाहरलाल नेहरू अस्पताल (JLN), सेक्टर 9, भिलाई में सेवाएं देते हैं।",
+    homeAboutBio: "डॉ. प्रमोद कुमार राय ने बीएचयू से एमबीबीएस तथा अखिल भारतीय आयुर्विज्ञान संस्थान (एम्स), नई दिल्ली से यूरोलॉजी में एम.सीएच. किया है। उनके पास एमएस की योग्यता भी है। वे एक यूरोलॉजिस्ट, एंड्रोलॉजिस्ट, लैप्रोस्कोपिक सर्जन तथा ट्रांसप्लांट सर्जन के रूप में कार्य करते हैं, और वर्तमान में निजी क्लिनिक के साथ-साथ जवाहरलाल नेहरू अस्पताल (JLN), सेक्टर 9, भिलाई में सेवाएं देते हैं।",
     aboutHeadingTemplate: "{name} के बारे में",
-    areasOfPracticeEyebrow: "अभ्यास के क्षेत्र",
     homeServicesTitle: "इस क्लिनिक में उपचारित बीमारियाँ",
-    homeServicesSubtitle: "यहां जांची और उपचारित की जाने वाली मूत्ररोग व एंड्रोलॉजी संबंधी बीमारियों का अवलोकन। विस्तार से जानने के लिए सभी सेवाएँ देखें।",
     homeServices: [
       {
         title: "किडनी स्टोन केयर",
-        description: "वृक्क व मूत्रवाहिनी की पथरी का निदान व प्रबंधन, दवा उपचार से लेकर उन्नत पथरी-निष्कासन प्रक्रियाओं तक।"
+        description: "किडनी व मूत्रवाहिनी की पथरी का निदान व प्रबंधन, दवा उपचार से लेकर उन्नत पथरी-निष्कासन प्रक्रियाओं तक।"
       },
       {
         title: "प्रोस्टेट स्वास्थ्य",
         description: "बीपीएच व प्रोस्टेट संबंधी समस्याओं का मूल्यांकन व उपचार, दीर्घकालिक मूत्र संबंधी आराम पर विशेष ध्यान के साथ।"
       },
       {
-        title: "पुरुष मूत्ररोग स्वास्थ्य",
-        description: "बांझपन, यौन स्वास्थ्य व पुनर्निर्माण संबंधी मूत्ररोग समस्याओं के लिए गोपनीय परामर्श।"
+        title: "पुरुषों का प्रजनन एवं यूरोलॉजी स्वास्थ्य",
+        description: "बांझपन, यौन स्वास्थ्य व रिकंस्ट्रक्टिव यूरोलॉजी से जुड़ी समस्याओं के लिए गोपनीय परामर्श।"
       },
       {
         title: "मूत्र मार्ग विकार",
-        description: "मूत्र मार्ग में संक्रमण, असंयम व संरचनात्मक स्थितियों की देखभाल।"
+        description: "मूत्र मार्ग में संक्रमण, पेशाब के रिसाव व संरचनात्मक समस्याओं की देखभाल।"
       },
       {
         title: "यूरो-ऑन्कोलॉजी",
         description: "किडनी, मूत्राशय व प्रोस्टेट के कैंसर की जांच व समन्वित उपचार योजना।"
       },
       {
-        title: "बाल मूत्ररोग विज्ञान",
-        description: "बच्चों में जन्मजात व विकासात्मक मूत्ररोग स्थितियों की सौम्य, सटीक देखभाल।"
+        title: "बाल यूरोलॉजी",
+        description: "बच्चों की जन्मजात व विकास से जुड़ी यूरोलॉजी संबंधी समस्याओं की सौम्य, सटीक देखभाल।"
       }
     ],
-    bookConsultationHeading: "परामर्श बुक करें",
-    bookConsultationDesc: "अपॉइंटमेंट ऑनलाइन बुक की जा सकती है, या परामर्श के समय क्लिनिक से सीधे संपर्क करके।",
-    aboutBioPara1Template: "{name} एक योग्य मूत्ररोग विशेषज्ञ, एंड्रोलॉजिस्ट, लैप्रोस्कोपिक सर्जन तथा प्रत्यारोपण सर्जन हैं, जिन्होंने अखिल भारतीय आयुर्विज्ञान संस्थान (एम्स), नई दिल्ली से एमबीबीएस, एमएस तथा यूरोलॉजी में एम.सीएच. किया है।",
-    aboutBioPara2: "वे वर्तमान में जवाहरलाल नेहरू अस्पताल (JLN), सेक्टर 9, भिलाई में सेवाएं देते हैं, जहां वे क्षेत्र के मरीजों को विशेष मूत्ररोग व एंड्रोलॉजी देखभाल, जिसमें लैप्रोस्कोपिक व प्रत्यारोपण सर्जरी शामिल है, प्रदान करते हैं।",
+    aboutBioPara1Template: "{name} एक योग्य यूरोलॉजिस्ट, एंड्रोलॉजिस्ट, लैप्रोस्कोपिक सर्जन तथा ट्रांसप्लांट सर्जन हैं। उन्होंने बीएचयू से एमबीबीएस तथा अखिल भारतीय आयुर्विज्ञान संस्थान (एम्स), नई दिल्ली से यूरोलॉजी में एम.सीएच. किया है। उनके पास एमएस की योग्यता भी है।",
+    aboutBioPara2: "वे वर्तमान में जवाहरलाल नेहरू अस्पताल (JLN), सेक्टर 9, भिलाई में सेवाएं देते हैं, जहां वे क्षेत्र के मरीजों को यूरोलॉजी व एंड्रोलॉजी की विशेष देखभाल प्रदान करते हैं, जिसमें लैप्रोस्कोपिक व ट्रांसप्लांट सर्जरी शामिल है।",
     academicQualificationsEyebrow: "शैक्षणिक योग्यताएँ",
-    aboutQualTitle: "भारत के प्रमुख चिकित्सा संस्थानों में से एक में प्रशिक्षित",
-    aboutQualSubtitle: "औपचारिक चिकित्सा व शल्य प्रशिक्षण के माध्यम से बनी एक मजबूत नींव, जो एम्स, नई दिल्ली में विशेष मूत्ररोग योग्यता में परिणत हुई।",
-    qualificationCards: [
-      {
-        title: "MBBS",
-        description: "बैचलर ऑफ मेडिसिन, बैचलर ऑफ सर्जरी — मूलभूत चिकित्सा डिग्री।"
-      },
-      {
-        title: "MS",
-        description: "मास्टर ऑफ सर्जरी, विशेष शल्य प्रशिक्षण व दक्षता का निर्माण।"
-      },
-      {
-        title: "M.Ch. (Urology)",
-        description: "यूरोलॉजी में एम.सीएच., एम्स, नई दिल्ली से पूर्ण।"
-      }
-    ],
-    aboutExpertiseTitle: "मूत्ररोग देखभाल के चार क्षेत्रों में विशेषज्ञता",
-    aboutExpertiseSubtitle: "प्रत्येक क्षेत्र अभ्यास के एक अलग पहलू को दर्शाता है, सामान्य मूत्ररोग विज्ञान से लेकर उन्नत शल्य प्रक्रियाओं तक।",
+    aboutQualSubtitle: "औपचारिक चिकित्सा व सर्जरी प्रशिक्षण से बनी एक मजबूत नींव, और एम्स, नई दिल्ली से यूरोलॉजी में विशेष योग्यता।",
+    aboutExpertiseTitle: "यूरोलॉजी के चार क्षेत्रों में विशेषज्ञता",
+    aboutExpertiseSubtitle: "प्रत्येक क्षेत्र उनकी प्रैक्टिस के एक अलग पहलू को दर्शाता है, सामान्य यूरोलॉजी से लेकर उन्नत सर्जिकल प्रक्रियाओं तक।",
     expertiseCards: [
       {
-        title: "Urologist",
+        title: "यूरोलॉजिस्ट",
         description: "किडनी, मूत्राशय व मूत्र मार्ग को प्रभावित करने वाली बीमारियों का निदान व उपचार।"
       },
       {
-        title: "Andrologist",
-        description: "पुरुषों के प्रजनन व मूत्ररोग स्वास्थ्य संबंधी समस्याओं के लिए विशेष देखभाल।"
+        title: "एंड्रोलॉजिस्ट",
+        description: "पुरुषों के प्रजनन स्वास्थ्य व यूरोलॉजी से जुड़ी समस्याओं के लिए विशेष देखभाल।"
       },
       {
-        title: "Laparoscopic Surgeon",
+        title: "लैप्रोस्कोपिक सर्जन",
         description: "तेज़ रिकवरी व सटीकता के लिए न्यूनतम आक्रामक शल्य तकनीकें।"
       },
       {
-        title: "Transplant Surgeon",
-        description: "वृक्क प्रत्यारोपण प्रक्रियाओं में शल्य विशेषज्ञता।"
+        title: "ट्रांसप्लांट सर्जन",
+        description: "किडनी ट्रांसप्लांट प्रक्रियाओं में सर्जरी की विशेषज्ञता।"
       }
     ],
-    guidingPrinciplesEyebrow: "मार्गदर्शक सिद्धांत",
     guidingPrinciplesTitle: "यह प्रैक्टिस किस लिए खड़ी है",
     missionVisionCards: [
       {
         title: "मिशन",
-        description: "हर कदम पर सुदृढ़ नैदानिक निर्णय द्वारा निर्देशित, सटीक, समय पर व विशेष मूत्ररोग व एंड्रोलॉजी देखभाल प्रदान करना।"
+        description: "हर कदम पर सही चिकित्सकीय निर्णय के आधार पर, समय पर यूरोलॉजी व एंड्रोलॉजी की सटीक और विशेष देखभाल प्रदान करना।"
       },
       {
         title: "विज़न",
-        description: "भिलाई समुदाय के लिए एक भरोसेमंद मूत्ररोग देखभाल प्रदाता बनना, जो स्पष्टता, सटीकता व निरंतर उच्च मानकों के लिए जाना जाए।"
+        description: "भिलाई के लोगों के लिए यूरोलॉजी देखभाल का एक भरोसेमंद प्रदाता बनना, जो स्पष्टता, सटीकता और गुणवत्ता में निरंतरता के लिए जाना जाए।"
       },
       {
         title: "रोगी-केंद्रित देखभाल",
         description: "प्रत्येक परामर्श को व्यक्तिगत रूप से लिया जाता है — पहले सुनना, स्पष्ट रूप से समझाना, और हर उपचार निर्णय में मरीज़ को शामिल करना।"
       }
     ],
-    servicesPageTitle: "मूत्ररोग देखभाल, मरीजों की जरूरतों के अनुसार व्यवस्थित",
-    servicesPageSubtitle: "अभ्यास के दस केंद्रित क्षेत्र, नियमित परामर्श से लेकर विशेष शल्य समस्याओं तक — प्रत्येक को स्पष्ट रूप से समझाया गया है, अगले स्पष्ट कदम के साथ।",
-    fullServices: [
+    servicesPageTitle: "इस क्लिनिक में यूरोलॉजी सेवाएँ",
+    servicesPageSubtitle: "किडनी, मूत्राशय, प्रोस्टेट, मूत्र मार्ग तथा पुरुष प्रजनन स्वास्थ्य से जुड़ी बीमारियों का परामर्श, जाँच एवं उपचार।",
+    serviceGroups: [
       {
-        title: "किडनी स्टोन उपचार",
-        description: "वृक्क व मूत्रवाहिनी पथरी का निदान व प्रबंधन, दवा उपचार से लेकर उन्नत पथरी-निष्कासन प्रक्रियाओं तक।"
+        id: "kidney-bladder",
+        title: "किडनी और मूत्राशय",
+        services: [
+          {
+            title: "किडनी स्टोन उपचार",
+            description: "किडनी और मूत्रवाहिनी की पथरी की जाँच और उपचार, दवाओं से या ज़रूरत होने पर प्रक्रिया द्वारा।",
+          },
+          {
+            title: "किडनी व मूत्राशय रोग",
+            description: "किडनी और मूत्राशय को प्रभावित करने वाली अन्य बीमारियों की जाँच और उपचार।",
+          },
+        ],
       },
       {
-        title: "मूत्र मार्ग संक्रमण (यूटीआई)",
-        description: "पुरुषों, महिलाओं व बच्चों में बार-बार होने वाले व तीव्र मूत्र मार्ग संक्रमण का मूल्यांकन व उपचार।"
+        id: "urinary",
+        title: "पेशाब की समस्याएँ और संक्रमण",
+        services: [
+          {
+            title: "मूत्र मार्ग संक्रमण (यूटीआई)",
+            description: "मूत्र मार्ग के संक्रमण की जाँच और उपचार, बार-बार होने वाले संक्रमण सहित।",
+          },
+          {
+            title: "मूत्र में रक्त (हिमेटुरिया)",
+            description: "मूत्र में रक्त आने का कारण पता करने के लिए जाँच, और परिणाम के अनुसार उपचार।",
+          },
+          {
+            title: "पेशाब का रिसाव",
+            description: "पेशाब के रिसाव और मूत्राशय पर नियंत्रण की समस्याओं की जाँच और उपचार।",
+          },
+        ],
       },
       {
-        title: "प्रोस्टेट विकार",
-        description: "बीपीएच, प्रोस्टेटाइटिस व मूत्र संबंधी आराम को प्रभावित करने वाली अन्य प्रोस्टेट समस्याओं का मूल्यांकन व उपचार।"
+        id: "prostate-mens-health",
+        title: "प्रोस्टेट और पुरुष स्वास्थ्य",
+        services: [
+          {
+            title: "प्रोस्टेट विकार",
+            description: "बढ़े हुए प्रोस्टेट (बीपीएच), प्रोस्टेटाइटिस और पेशाब को प्रभावित करने वाली अन्य प्रोस्टेट समस्याओं की जाँच और उपचार।",
+          },
+          {
+            title: "पुरुष बांझपन",
+            description: "प्रजनन संबंधी समस्याओं वाले पुरुषों के लिए जाँच और उपचार की योजना।",
+          },
+          {
+            title: "स्तंभन दोष",
+            description: "स्तंभन और यौन स्वास्थ्य से जुड़ी समस्याओं के लिए गोपनीय परामर्श और उपचार।",
+          },
+        ],
       },
       {
-        title: "पुरुष बांझपन",
-        description: "प्रजनन संबंधी समस्याओं का सामना कर रहे पुरुषों के लिए एंड्रोलॉजिकल मूल्यांकन व उपचार योजना।"
+        id: "consultations",
+        title: "परामर्श",
+        services: [
+          {
+            title: "सामान्य यूरोलॉजी परामर्श",
+            description: "यूरोलॉजी से जुड़े किसी भी लक्षण या समस्या के लिए परामर्श, ताकि अगला कदम तय किया जा सके।",
+          },
+          {
+            title: "फॉलो-अप परामर्श",
+            description: "जिन मरीजों का उपचार चल रहा है, उनकी प्रगति और उपचार की समीक्षा।",
+          },
+        ],
       },
-      {
-        title: "स्तंभन दोष",
-        description: "स्तंभन व यौन स्वास्थ्य समस्याओं के लिए गोपनीय परामर्श व प्रमाण-आधारित उपचार।"
-      },
-      {
-        title: "मूत्र असंयम",
-        description: "मूत्र रिसाव व मूत्राशय नियंत्रण संबंधी स्थितियों का निदान व प्रबंधन।"
-      },
-      {
-        title: "मूत्र में रक्त (हिमेटुरिया)",
-        description: "अंतर्निहित मूत्ररोग कारण की पहचान व उपचार हेतु हिमेटुरिया की जांच।"
-      },
-      {
-        title: "किडनी व मूत्राशय रोग",
-        description: "किडनी व मूत्राशय की संरचनात्मक व कार्यात्मक स्थितियों की व्यापक देखभाल।"
-      },
-      {
-        title: "सामान्य मूत्ररोग परामर्श",
-        description: "किसी भी मूत्ररोग लक्षण या समस्या के लिए स्पष्ट अगले कदमों के साथ गहन परामर्श।"
-      },
-      {
-        title: "फॉलो-अप परामर्श",
-        description: "पहले से उपचाराधीन मरीजों के लिए निरंतर निगरानी व उपचार समीक्षा।"
-      }
     ],
     notSureServiceHeading: "अपने लक्षणों के लिए सही सेवा तय नहीं कर पा रहे?",
     notSureServiceDesc: "यह जानने का सबसे आसान तरीका है एक सामान्य परामर्श।",
@@ -511,6 +534,7 @@ export const translations = {
     appointmentPanelDesc: "अपनी अपॉइंटमेंट बुक करने के लिए कृपया नीचे दिया गया फॉर्म भरें। कृपया अपॉइंटमेंट की पुष्टि होने के बाद ही क्लिनिक आएं।",
     clinicTimingsLabel: "क्लिनिक का समय",
     appointmentPrivacyNote: "आपकी जानकारी का उपयोग केवल आपकी अपॉइंटमेंट की पुष्टि व प्रबंधन के लिए किया जाता है।",
+    appointmentFormHeading: "अपॉइंटमेंट बुक करें",
     fullNameLabel: "पूरा नाम",
     fullNamePlaceholder: "जैसे रमेश साहू",
     fullNameRequired: "पूरा नाम आवश्यक है",
@@ -565,6 +589,7 @@ export const translations = {
     reasonRequired: "कृपया अपनी विज़िट का कारण बताएं",
     moreDetailRequired: "कृपया थोड़ा और विवरण जोड़ें",
     existingPatientLabel: "क्या आप पहले से मरीज़ हैं?",
+    existingPatientRequired: "कृपया हाँ या नहीं चुनें",
     yes: "हाँ",
     no: "नहीं",
     submitting: "सबमिट हो रहा है…",
@@ -576,9 +601,13 @@ export const translations = {
     yearsAbbrev: "वर्ष",
     existingPatientBadge: "पुराना मरीज़",
     newPatientBadge: "नया मरीज़",
-    appointmentSuccessTitle: "अपॉइंटमेंट सफलतापूर्वक सबमिट हुई",
+    appointmentSuccessTitle: "अपॉइंटमेंट अनुरोध प्राप्त हुआ।",
+    appointmentPendingStatus: "स्थिति: पुष्टि लंबित।",
+    appointmentPendingAdvice: "कृपया अपॉइंटमेंट की पुष्टि होने के बाद ही क्लिनिक आएं।",
+    turnstileIncomplete: "कृपया सुरक्षा जाँच पूरी करें।",
+    turnstileFailed: "सुरक्षा जाँच सफल नहीं हुई। कृपया फिर से कोशिश करें।",
+    turnstileUnavailable: "सुरक्षा जाँच उपलब्ध नहीं है। कृपया पेज फिर से लोड करें या क्लिनिक को कॉल करें।",
     bookingConflict: "यह बुकिंग पूरी नहीं हो सकी। कृपया कोई दूसरा सत्र या तारीख चुनें, या क्लिनिक से संपर्क करें।",
-    thankYouForChoosingTemplate: "{name} को चुनने के लिए धन्यवाद।",
     patientNameLabel: "मरीज़ का नाम",
     phoneNumberLabel: "फ़ोन नंबर",
     preferredTimeLabel: "पसंदीदा समय",
@@ -601,11 +630,12 @@ export const translations = {
     trackRefresh: "रीफ़्रेश करें",
     trackCall: "क्लिनिक को कॉल करें",
     trackLinkLabel: "आपका निजी ट्रैकिंग लिंक",
+    closeLabel: "बंद करें",
     trackCopy: "लिंक कॉपी करें",
     trackCopied: "कॉपी हो गया",
     trackOpen: "खोलें",
     trackSaveTitle: "अपना ट्रैकिंग लिंक सहेजें",
-    trackSaveDesc: "डॉक्टर की पुष्टि होने तक आपका अनुरोध लंबित रहेगा। स्थिति देखने के लिए यह निजी लिंक सहेज लें। इस पेज से जाने के बाद यह दोबारा नहीं दिखाया जा सकता।",
+    trackSaveDesc: "स्थिति देखने के लिए यह निजी लिंक सहेज लें। इस पेज से जाने के बाद यह दोबारा नहीं दिखाया जा सकता।",
     existingPatientDetailLabel: "मौजूदा मरीज़",
     dateSubmittedLabel: "सबमिट करने की तारीख",
     viewDetailsLabel: "विवरण देखें",
@@ -619,43 +649,56 @@ export const translations = {
     phoneLabel: "फ़ोन",
     findingClinicLabel: "क्लिनिक कैसे खोजें",
     findingClinicDescSuffix: "— तालपुरी ए ब्लॉक की मुख्य सड़क के पास क्लिनिक का साइनेज देखें।",
-    faqPageTitle: "विज़िट से पहले के जवाब",
-    faqPageSubtitle: "मरीजों के सामान्य प्रश्नों के स्पष्ट उत्तर। फिर भी कुछ स्पष्ट नहीं है? सीधे संपर्क करें, हम मदद करेंगे।",
+    faqPageSubtitle: "अपॉइंटमेंट, क्लिनिक आने और फॉलो-अप से जुड़े प्रश्नों के उत्तर।",
+    faqGroups: [
+      { id: "visits", title: "अपॉइंटमेंट और क्लिनिक विज़िट" },
+      { id: "care", title: "बीमारियाँ और फॉलो-अप" },
+    ],
     stillHaveQuestionHeading: "अभी भी कोई प्रश्न है?",
-    stillHaveQuestionDesc: "सीधे संपर्क करें — बुकिंग से पहले मदद करने में हमें खुशी होगी।",
+    stillHaveQuestionDesc: "क्लिनिक के समय में कॉल करें, या अपॉइंटमेंट बुक करें।",
     faqs: [
       {
-        question: "मूत्ररोग विशेषज्ञ किन बीमारियों का उपचार करते हैं?",
-        answer: "मूत्ररोग विशेषज्ञ किडनी, मूत्राशय व मूत्र मार्ग को प्रभावित करने वाली बीमारियों के साथ-साथ पुरुष प्रजनन स्वास्थ्य संबंधी समस्याओं का उपचार करते हैं — जिसमें किडनी स्टोन, यूटीआई, प्रोस्टेट विकार, बांझपन, स्तंभन दोष, असंयम व हिमेटुरिया शामिल हैं।"
+        group: "care",
+        question: "यूरोलॉजिस्ट किन बीमारियों का उपचार करते हैं?",
+        answer: "यूरोलॉजिस्ट किडनी, मूत्राशय व मूत्र मार्ग को प्रभावित करने वाली बीमारियों के साथ-साथ पुरुष प्रजनन स्वास्थ्य संबंधी समस्याओं का उपचार करते हैं — जिसमें किडनी स्टोन, यूटीआई, प्रोस्टेट विकार, बांझपन, स्तंभन दोष, पेशाब का रिसाव व मूत्र में रक्त आना शामिल हैं।"
       },
       {
+        group: "visits",
         question: "क्या विज़िट से पहले अपॉइंटमेंट आवश्यक है?",
-        answer: "स्लॉट की पुष्टि व प्रतीक्षा समय कम करने के लिए पहले से बुकिंग की सलाह दी जाती है, लेकिन उपलब्धता के आधार पर क्लिनिक समय के भीतर बिना अपॉइंटमेंट भी स्वागत है।"
+        answer: "कृपया पहले ऑनलाइन बुक करें या क्लिनिक को कॉल करें, और अपॉइंटमेंट की पुष्टि होने के बाद ही आएं।"
       },
       {
+        group: "visits",
         question: "परामर्श के लिए मुझे क्या लाना चाहिए?",
         answer: "कोई भी पिछली पर्ची, स्कैन या लैब रिपोर्ट, वर्तमान दवाओं की सूची, तथा अपने लक्षणों व उनकी शुरुआत की तारीख का एक नोट साथ लाएं।"
       },
       {
+        group: "visits",
         question: "क्लिनिक का समय क्या है?",
         answer: "सोमवार से शनिवार: सुबह 7:30–8:30 बजे व रात्रि 8:00–9:00 बजे। रविवार: सुबह 8:00–10:00 बजे।"
       },
       {
+        group: "care",
         question: "क्या फॉलो-अप परामर्श उपलब्ध हैं?",
         answer: "हां। पहले से उपचाराधीन मरीजों के लिए फॉलो-अप परामर्श उपलब्ध हैं, ताकि प्रगति की समीक्षा व आवश्यकतानुसार देखभाल में बदलाव किया जा सके।"
       },
       {
+        group: "visits",
         question: "मैं क्लिनिक से कैसे संपर्क करूं?",
         answer: "क्लिनिक के समय में सीधे कॉल करें, या इस वेबसाइट के बुकिंग फॉर्म से अपॉइंटमेंट का अनुरोध करें।"
       }
     ],
-    footerTagline: "भिलाई व व्यापक दुर्ग क्षेत्र के मरीजों को सटीक व सुव्यवस्थित मूत्ररोग देखभाल प्रदान करने वाले परामर्शदाता मूत्ररोग विशेषज्ञ।",
-    findClinicEyebrow: "हमसे मिलें",
-    findClinicTitle: "हमारा क्लिनिक खोजें",
-    findClinicDescription: "भिलाई में डॉ. प्रमोद कुमार राय के मूत्ररोग क्लिनिक पर जाएं। दिशा-निर्देशों के लिए नीचे दिए गए मानचित्र का उपयोग करें या इसे सीधे गूगल मैप्स में खोलें।",
+    footerTagline: "भिलाई और पूरे दुर्ग क्षेत्र के मरीजों को यूरोलॉजी की सटीक व सुव्यवस्थित देखभाल प्रदान करने वाले कंसल्टेंट यूरोलॉजिस्ट।",
     openInGoogleMaps: "गूगल मैप्स में खोलें",
     visitClinicLabel: "क्लिनिक पर आएं",
     allRightsReserved: "सर्वाधिकार सुरक्षित।",
-    skipToMainContent: "मुख्य सामग्री पर जाएं"
+    skipToMainContent: "मुख्य सामग्री पर जाएं",
+    pageErrorTitle: "यह पेज नहीं खुल सका।",
+    pageErrorDesc: "कृपया थोड़ी देर बाद फिर से कोशिश करें, या होम पेज पर जाएं।",
+    pageErrorDescHome: "कृपया थोड़ी देर बाद फिर से कोशिश करें।",
+    pageErrorAgain: "पेज अभी भी नहीं खुला। कृपया थोड़ी देर बाद फिर से कोशिश करें।",
+    pageErrorRetry: "फिर से कोशिश करें",
+    pageErrorTrying: "कोशिश हो रही है…",
+    pageErrorHome: "होम पेज पर जाएं"
   },
 }

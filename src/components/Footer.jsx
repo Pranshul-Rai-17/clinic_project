@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { MapPin, Phone, Clock, Cross } from 'lucide-react'
-import { clinic, timings } from '../data/clinicInfo.js'
+import ClinicHours from './ClinicHours.jsx'
+import { clinic } from '../data/clinicInfo.js'
 import { useLanguage } from "../context/LanguageContext";
 import { translations } from "../data/translations";
 
@@ -9,69 +9,42 @@ export default function Footer() {
   const t = translations[language];
 
   return (
-    <footer className="bg-clinic-navy text-white/90">
-      <div className="container-clinic py-16 grid grid-cols-1 md:grid-cols-3 gap-12">
-        <div>
-          <div className="flex items-center gap-2.5 mb-4">
-            <span className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center">
-              <Cross size={18} className="text-clinic-sky" strokeWidth={2.5} />
-            </span>
-            <span className="font-display font-semibold text-white text-lg">
-              Dr. Pramod Kumar Rai
-            </span>
-          </div>
-          <p className="text-sm leading-relaxed text-white/60 max-w-xs">
-            {t.footerTagline}
-          </p>
+    <footer className="bg-indigo text-white pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0">
+      <div className="container-clinic py-14 md:py-20 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.2fr] gap-10 lg:gap-16">
+        <div className="md:col-span-2 lg:col-span-1">
+          <p className="font-display font-extrabold text-[1.875rem] leading-tight">{t.doctorName}</p>
+          <p className="mt-3 text-white/80 leading-relaxed max-w-sm">{t.footerTagline}</p>
         </div>
 
         <div>
-          <h4 className="font-label font-semibold text-sm tracking-[0.14em] uppercase text-clinic-sky mb-4">
-            {t.visitClinicLabel}
-          </h4>
-          <div className="flex items-start gap-3 text-sm text-white/70 mb-3">
-            <MapPin size={17} className="mt-0.5 shrink-0" />
-            <span>
-              {clinic.addressLines.join(', ')}
-            </span>
-          </div>
+          <h2 className="font-body font-semibold text-lg text-white mb-3">{t.visitClinicLabel}</h2>
+          <address className="not-italic text-white/90 leading-relaxed">
+            {t.addressLines.map((line) => (
+              <span key={line} className="block">{line}</span>
+            ))}
+          </address>
           <a
             href={`tel:${clinic.phone}`}
-            className="flex items-center gap-3 text-sm text-white/70 hover:text-white transition-colors"
+            className="mt-2 inline-flex items-center min-h-[44px] text-lg font-semibold underline underline-offset-4 decoration-white/40 hover:decoration-white"
           >
-            <Phone size={17} className="shrink-0" />
             {clinic.phoneDisplay}
           </a>
         </div>
 
         <div>
-          <h4 className="font-label font-semibold text-sm tracking-[0.14em] uppercase text-clinic-sky mb-4">
-            {t.clinicTimingsLabel}
-          </h4>
-          <ul className="space-y-3">
-            {timings.map((tm) => (
-              <li key={tm.days} className="flex items-start gap-3 text-sm text-white/70">
-                <Clock size={17} className="mt-0.5 shrink-0" />
-                <span>
-                  <span className="block text-white/85 font-medium">{tm.days}</span>
-                  {tm.slots.join(' & ')}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <h2 className="font-body font-semibold text-lg text-white mb-3">{t.clinicTimingsLabel}</h2>
+          <ClinicHours light />
         </div>
       </div>
 
-      <div className="border-t border-white/10">
-        <div className="container-clinic py-6 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-white/45">
-          <p>© {new Date().getFullYear()} {clinic.name}. {t.allRightsReserved}</p>
-          <nav aria-label="Footer" className="flex flex-wrap justify-center gap-6">
-            <Link to="/" className="hover:text-white/70 transition-colors">{t.home}</Link>
-            <Link to="/about" className="hover:text-white/70 transition-colors">{t.about}</Link>
-            <Link to="/services" className="hover:text-white/70 transition-colors">{t.services}</Link>
-            <Link to="/faq" className="hover:text-white/70 transition-colors">{t.faq}</Link>
-            <Link to="/contact" className="hover:text-white/70 transition-colors">{t.contact}</Link>
+      <div className="border-t border-white/25">
+        <div className="container-clinic py-4 flex flex-col md:flex-row md:items-center justify-between gap-2 text-sm text-white/80">
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-6 -my-1">
+            {[['/', t.home], ['/about', t.about], ['/services', t.services], ['/faq', t.faq], ['/contact', t.contact]].map(([to, label]) => (
+              <Link key={to} to={to} className="inline-flex items-center min-h-[44px] hover:text-white hover:underline underline-offset-4">{label}</Link>
+            ))}
           </nav>
+          <p>© {new Date().getFullYear()} {t.doctorName}. {t.allRightsReserved}</p>
         </div>
       </div>
     </footer>

@@ -8,9 +8,7 @@ export const doctor = {
 
   // Structured facts used on the About page and the Home page profile card.
   // Sourced only from what was explicitly provided — nothing invented.
-  qualifications: ['MBBS', 'MS', 'M.Ch. (Urology) – AIIMS, New Delhi'],
   qualificationsShort: 'MBBS | MS | M.Ch. (Urology)',
-  institute: 'AIIMS, New Delhi',
   specializations: [
     'Urologist',
     'Andrologist',
@@ -71,39 +69,6 @@ export const services = [
     title: 'Pediatric Urology',
     description:
       'Gentle, precise care for congenital and developmental urological conditions in children.',
-  },
-]
-
-export const faqs = [
-  {
-    question: 'What conditions does a urologist treat?',
-    answer:
-      'A urologist treats conditions affecting the kidneys, bladder, and urinary tract, along with male reproductive health concerns — including kidney stones, UTIs, prostate disorders, infertility, erectile dysfunction, incontinence, and hematuria.',
-  },
-  {
-    question: 'Do I need an appointment before visiting?',
-    answer:
-      'Booking ahead is recommended so your slot is confirmed and wait times are minimized, but walk-ins are welcome within clinic hours based on availability.',
-  },
-  {
-    question: 'What should I bring to my consultation?',
-    answer:
-      'Bring any previous prescriptions, scan or lab reports, a list of current medications, and a note of your symptoms and when they started.',
-  },
-  {
-    question: 'What are the clinic timings?',
-    answer:
-      'Monday to Saturday: 7:30–8:30 AM and 8:00–9:00 PM. Sunday: 8:00–10:00 AM.',
-  },
-  {
-    question: 'Are follow-up consultations available?',
-    answer:
-      'Yes. Follow-up consultations are available for patients already under treatment, to review progress and adjust care as needed.',
-  },
-  {
-    question: 'How can I contact the clinic?',
-    answer:
-      'Call the clinic directly during clinic hours, or request an appointment using the booking form on this website.',
   },
 ]
 

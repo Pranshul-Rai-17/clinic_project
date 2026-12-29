@@ -1,77 +1,48 @@
-import { motion } from 'framer-motion'
-import {
-  Gem,
-  Thermometer,
-  UserRound,
-  Baby,
-  Zap,
-  Droplets,
-  TestTube,
-  Activity,
-  Stethoscope,
-  ClipboardCheck,
-  ArrowRight,
-  Cross,
-  CalendarCheck,
-} from 'lucide-react'
+import { useRef } from 'react'
+import { Link } from 'react-router-dom'
+import { useInView, useReducedMotion } from 'framer-motion'
+import { Phone } from 'lucide-react'
 import SectionTitle from '../components/SectionTitle.jsx'
 import Button from '../components/Button.jsx'
 import useDocumentMeta from '../hooks/useDocumentMeta.js'
+import { clinic } from '../data/clinicInfo.js'
 import { useLanguage } from "../context/LanguageContext";
 import { translations } from "../data/translations";
 
-const fullServiceIcons = [
-  Gem,
-  Thermometer,
-  UserRound,
-  Baby,
-  Zap,
-  Droplets,
-  TestTube,
-  Activity,
-  Stethoscope,
-  ClipboardCheck,
-]
+// Dividers draw once, left to right, one row after another. The text never moves.
+const ROW_DELAYS_MS = [0, 70, 120]
+const DRAW = 'origin-left transition-transform duration-[450ms] ease-[cubic-bezier(0.23,1,0.32,1)]'
 
-function ServiceCard({ icon: Icon, title, description, index, bookAppointmentLabel }) {
+/** `sideBySide` puts the services in two columns, for a group of two. */
+function ServiceList({ services, sideBySide = false }) {
+  const ref = useRef(null)
+  const inView = useInView(ref, { once: true, amount: 0.2 })
+  const transform = `scaleX(${useReducedMotion() || inView ? 1 : 0})`
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.5, delay: (index % 3) * 0.08, ease: 'easeOut' }}
-      whileHover={{ y: -6 }}
-      className="group relative flex flex-col rounded-clinic bg-white border border-clinic-mist p-7 md:p-8 shadow-card hover:shadow-floating transition-shadow duration-300"
-    >
-      <div className="w-12 h-12 rounded-xl bg-clinic-fog flex items-center justify-center mb-5 group-hover:bg-clinic-navy transition-colors duration-300">
-        <Icon
-          size={22}
-          strokeWidth={2}
-          className="text-clinic-navy group-hover:text-white transition-colors duration-300"
-        />
-      </div>
-      <h3 className="text-lg md:text-xl font-display font-semibold text-clinic-navy mb-2">
-        {title}
-      </h3>
-      <p className="text-sm md:text-base text-clinic-ink/70 leading-relaxed mb-6 flex-1">
-        {description}
-      </p>
-      <Button
-        as="a"
-        href="/appointment"
-        variant="outline"
-        icon={ArrowRight}
-        className="!py-2.5 !px-5 text-sm w-fit group-hover:!border-clinic-navy/60"
-      >
-        {bookAppointmentLabel}
-      </Button>
-    </motion.div>
+    <div ref={ref} className="relative">
+      <ul className={sideBySide ? 'grid grid-cols-1 md:grid-cols-2 md:gap-x-16' : ''}>
+        {services.map((service, i) => (
+          <li key={service.title} className="relative py-5 md:py-6">
+            <span
+              aria-hidden="true"
+              style={{ transform, transitionDelay: `${ROW_DELAYS_MS[i]}ms` }}
+              className={`absolute inset-x-0 top-0 h-px bg-field/50 ${DRAW}`}
+            />
+            <h3 className="text-[1.375rem] leading-snug font-bold">{service.title}</h3>
+            <p className="mt-1.5 text-lg text-muted leading-relaxed max-w-[38rem]">{service.description}</p>
+          </li>
+        ))}
+      </ul>
+      <span aria-hidden="true" style={{ transform }} className={`lead-rule ${DRAW}`} />
+    </div>
   )
 }
 
 export default function Services() {
   const { language } = useLanguage();
   const t = translations[language];
+  const consultations = t.serviceGroups.at(-1)
 
   useDocumentMeta({
     title: 'Urology Services',
@@ -80,67 +51,71 @@ export default function Services() {
     path: '/services',
   })
 
-  const fullServices = t.fullServices.map((service, i) => ({
-    icon: fullServiceIcons[i],
-    title: service.title,
-    description: service.description,
-  }))
+  const actions = (
+    <>
+      <Button as={Link} to="/appointment">{t.bookAppointment}</Button>
+      <Button as="a" href={`tel:${clinic.phone}`} variant="outline" icon={Phone} iconPosition="left">
+        {clinic.phoneDisplay}
+      </Button>
+    </>
+  )
 
   return (
     <>
-      {/* Page intro */}
-      <section className="relative overflow-hidden bg-clinic-fog">
-        <div className="pointer-events-none absolute -top-20 -right-24 opacity-[0.05] rotate-12 hidden md:block">
-          <Cross size={380} strokeWidth={1} className="text-clinic-navy" />
+      {/* Introduction, with links to each group */}
+      <section className="container-clinic pt-8 md:pt-16 pb-14 md:pb-20 grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-10 lg:gap-20">
+        <div>
+          <h1 className="about-rise text-[2.25rem] md:text-[3.25rem] leading-[1.15] font-extrabold tracking-[-0.01em] max-w-[40rem]">
+            {t.servicesPageTitle}
+          </h1>
+          <p className="about-rise-soft mt-4 md:mt-5 text-lg md:text-[1.375rem] md:leading-[1.6] leading-relaxed text-ink max-w-[38rem]">
+            {t.servicesPageSubtitle}
+          </p>
+          {/* On phones the fixed bar at the bottom holds these two actions. */}
+          <div className="hidden md:flex flex-wrap gap-3 mt-7">{actions}</div>
         </div>
-        <div className="container-clinic relative py-16 md:py-24">
-          <SectionTitle
-            eyebrow={t.areasOfPracticeEyebrow}
-            title={t.servicesPageTitle}
-            subtitle={t.servicesPageSubtitle}
-            align="left"
-          />
-        </div>
-      </section>
 
-      {/* Services grid */}
-      <section className="bg-white">
-        <div className="container-clinic py-20 md:py-28">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {fullServices.map((service, i) => (
-              <ServiceCard key={service.title} index={i} bookAppointmentLabel={t.bookAppointment} {...service} />
+        <nav aria-label={t.services} className="relative lg:self-end">
+          <ul className="border-t border-line">
+            {t.serviceGroups.map((group) => (
+              <li key={group.id} className="border-b border-line">
+                <a
+                  href={`#${group.id}`}
+                  className="flex items-center min-h-[52px] py-2 text-lg font-medium text-indigo hover:text-madder transition-colors duration-150"
+                >
+                  {group.title}
+                </a>
+              </li>
             ))}
-          </div>
-        </div>
+          </ul>
+          <span aria-hidden="true" className="lead-rule signature-rule" />
+        </nav>
       </section>
 
-      {/* CTA */}
-      <section className="bg-clinic-fog">
-        <div className="container-clinic py-20 md:py-24">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.6, ease: 'easeOut' }}
-            className="relative overflow-hidden rounded-clinic bg-clinic-gradient px-8 py-12 md:px-16 md:py-14 flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-left"
-          >
-            <div className="pointer-events-none absolute -bottom-16 -right-10 opacity-10">
-              <Cross size={240} strokeWidth={1} className="text-white" />
+      {t.serviceGroups.slice(0, -1).map((group, i) => (
+        <section key={group.id} id={group.id} className={`scroll-mt-16 lg:scroll-mt-20 ${i % 2 ? 'bg-stone' : ''}`}>
+          <div className="container-clinic py-14 md:py-24 grid grid-cols-1 lg:grid-cols-[1fr_1.4fr] gap-8 lg:gap-20">
+            <SectionTitle title={group.title} />
+            <ServiceList services={group.services} />
+          </div>
+        </section>
+      ))}
+
+      {/* Consultations, then booking */}
+      <section id={consultations.id} className="scroll-mt-16 lg:scroll-mt-20 bg-stone">
+        <div className="container-clinic py-14 md:py-24">
+          <SectionTitle title={consultations.title} />
+          <div className="mt-8 md:mt-12">
+            <ServiceList services={consultations.services} sideBySide />
+          </div>
+
+          <div className="mt-12 md:mt-20 flex flex-col lg:flex-row lg:items-end justify-between gap-6 lg:gap-16">
+            <div>
+              <h2 className="text-[1.875rem] leading-tight font-bold">{t.notSureServiceHeading}</h2>
+              <p className="mt-2 text-lg leading-relaxed text-muted">{t.notSureServiceDesc}</p>
             </div>
-            <div className="relative">
-              <h2 className="text-2xl md:text-3xl font-display font-semibold text-white mb-2">
-                {t.notSureServiceHeading}
-              </h2>
-              <p className="text-white/75 text-base md:text-lg">
-                {t.notSureServiceDesc}
-              </p>
-            </div>
-            <div className="relative">
-              <Button as="a" href="/appointment" variant="ghostLight" icon={CalendarCheck}>
-                {t.bookAppointment}
-              </Button>
-            </div>
-          </motion.div>
+            <div className="flex flex-wrap gap-3 shrink-0">{actions}</div>
+          </div>
         </div>
       </section>
     </>

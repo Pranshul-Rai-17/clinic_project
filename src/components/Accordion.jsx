@@ -12,7 +12,7 @@ export default function Accordion({ items, defaultOpenIndex = null }) {
   const baseId = useId()
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="border-t border-line">
       {items.map((item, i) => {
         const isOpen = openIndex === i
         const buttonId = `${baseId}-button-${i}`
@@ -21,7 +21,7 @@ export default function Accordion({ items, defaultOpenIndex = null }) {
         return (
           <div
             key={item.question}
-            className="rounded-clinic bg-white border border-clinic-mist shadow-card overflow-hidden"
+            className="border-b border-line"
           >
             <h3>
               <button
@@ -30,18 +30,18 @@ export default function Accordion({ items, defaultOpenIndex = null }) {
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => setOpenIndex(isOpen ? null : i)}
-                className="w-full flex items-center justify-between gap-4 text-left px-6 py-5 md:px-7 md:py-6 focus-visible:outline-2 focus-visible:outline-clinic-teal focus-visible:outline-offset-[-2px]"
+                className="w-full flex items-center justify-between gap-6 text-left py-4 md:py-5 hover:text-madder transition-colors duration-150"
               >
-                <span className="font-display font-semibold text-clinic-navy text-base md:text-lg">
+                <span className="font-body font-semibold text-lg md:text-xl leading-snug">
                   {item.question}
                 </span>
                 <motion.span
                   animate={{ rotate: isOpen ? 45 : 0 }}
-                  transition={{ duration: 0.25, ease: 'easeOut' }}
-                  className="shrink-0 w-8 h-8 rounded-full bg-clinic-fog flex items-center justify-center text-clinic-navy"
+                  transition={{ duration: 0.18, ease: 'easeOut' }}
+                  className="shrink-0"
                   aria-hidden="true"
                 >
-                  <Plus size={16} strokeWidth={2.5} />
+                  <Plus size={22} strokeWidth={2} />
                 </motion.span>
               </button>
             </h3>
@@ -54,10 +54,10 @@ export default function Accordion({ items, defaultOpenIndex = null }) {
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: 'auto', opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.3, ease: 'easeInOut' }}
+                  transition={{ duration: 0.2, ease: 'easeOut' }}
                   className="overflow-hidden"
                 >
-                  <p className="px-6 pb-6 md:px-7 md:pb-7 text-sm md:text-base text-clinic-ink/70 leading-relaxed">
+                  <p className="pb-6 pr-10 max-w-[68ch] text-base md:text-lg text-muted leading-relaxed">
                     {item.answer}
                   </p>
                 </motion.div>

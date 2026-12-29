@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import DatePicker from 'react-datepicker'
 import 'react-datepicker/dist/react-datepicker.css'
@@ -17,12 +17,12 @@ import {
   AlertCircle,
   ShieldCheck,
   CalendarCheck,
-  Cross,
 } from 'lucide-react'
 import SectionTitle from '../components/SectionTitle.jsx'
 import Button from '../components/Button.jsx'
 import Modal from '../components/Modal.jsx'
 import TrackingLink from '../components/TrackingLink.jsx'
+import Turnstile from '../components/Turnstile.jsx'
 import useDocumentMeta from '../hooks/useDocumentMeta.js'
 import { api } from '../utils/api.js'
 import { indiaDay } from '../utils/indiaDay.js'
@@ -56,21 +56,24 @@ const REASON_KEYS = [
 const OTHER_REASON_KEY = 'other'
 const MAX_REASON_WORDS = 200
 
+// Replies that need their own message, as translation keys.
+const ERROR_MESSAGES = { 403: 'turnstileFailed', 409: 'bookingConflict', 503: 'turnstileUnavailable' }
+
 function countWords(text) {
   const trimmed = text.trim()
   return trimmed === '' ? 0 : trimmed.split(/\s+/).length
 }
 
 const inputClass = (hasError) =>
-  `w-full rounded-xl border bg-white px-4 py-3 text-sm md:text-base text-clinic-ink placeholder:text-clinic-ink/40 focus:outline-none focus:ring-2 focus:ring-clinic-teal/20 transition-colors ${hasError ? 'border-red-300 focus:border-red-400' : 'border-clinic-mist focus:border-clinic-teal'
+  `w-full rounded-xl border bg-white px-4 py-3 text-sm md:text-base text-clinic-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-indigo/20 transition-colors ${hasError ? 'border-red-600 focus:border-red-700' : 'border-field focus:border-indigo'
   }`
 
 const labelClass = 'block text-sm font-label font-medium text-clinic-navy mb-1.5'
 
-function FieldError({ message }) {
+function FieldError({ id, message }) {
   if (!message) return null
   return (
-    <p className="flex items-center gap-1.5 text-xs text-red-500 mt-1.5">
+    <p id={id} className="flex items-center gap-1.5 text-xs text-red-700 mt-1.5">
       <AlertCircle size={13} />
       {message}
     </p>
@@ -108,13 +111,30 @@ export default function Appointment() {
       slot: '',
       reasonType: '',
       reasonOther: '',
-      existingPatient: 'No',
+      existingPatient: '',
     },
   })
 
   const [submitting, setSubmitting] = useState(false)
   const [showSuccess, setShowSuccess] = useState(false)
   const [trackingToken, setTrackingToken] = useState(null)
+  const submitButtonRef = useRef(null)
+
+  const [turnstileToken, setTurnstileToken] = useState(null)
+  const [turnstileError, setTurnstileError] = useState(null) // a translation key
+  const [turnstileRound, setTurnstileRound] = useState(0)
+
+  const takeTurnstileToken = useCallback((token) => {
+    setTurnstileToken(token)
+    if (token) setTurnstileError(null)
+  }, [])
+  const showTurnstileUnavailable = useCallback(() => setTurnstileError('turnstileUnavailable'), [])
+
+  // The button loses focus while it is disabled for sending, so the popup cannot give it back itself.
+  const closeSuccess = useCallback(() => {
+    setShowSuccess(false)
+    submitButtonRef.current?.focus()
+  }, [])
 
   const selectedDate = watch('date')
   const isSunday = selectedDate ? selectedDate.getDay() === 0 : false
@@ -136,6 +156,11 @@ export default function Appointment() {
   })
 
   const onSubmit = async (data) => {
+    if (!turnstileToken) {
+      setTurnstileError((error) => error ?? 'turnstileIncomplete');
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -158,6 +183,7 @@ export default function Appointment() {
           session: data.slot.includes("AM") ? "Morning" : "Evening",
           reason: finalReason,
           existingPatient: data.existingPatient === "Yes",
+          turnstileToken,
         },
       });
 
@@ -174,15 +200,16 @@ export default function Appointment() {
         slot: "",
         reasonType: "",
         reasonOther: "",
-        existingPatient: "No",
+        existingPatient: "",
       });
 
     } catch (error) {
       console.error("Appointment booking error:", error);
-      alert(error.status === 409 ? t.bookingConflict : error.message);
+      alert(t[ERROR_MESSAGES[error.status]] ?? error.message);
 
     } finally {
       setSubmitting(false);
+      setTurnstileRound((round) => round + 1); // the token may be used up, whatever the reply
     }
   };
 
@@ -190,10 +217,7 @@ export default function Appointment() {
   return (
     <>
       {/* Intro */}
-      <section className="relative overflow-hidden bg-clinic-fog">
-        <div className="pointer-events-none absolute -top-20 -right-24 opacity-[0.05] rotate-12 hidden md:block">
-          <Cross size={380} strokeWidth={1} className="text-clinic-navy" />
-        </div>
+      <section className="bg-stone">
         <div className="container-clinic relative py-16 md:py-20">
           <SectionTitle
             eyebrow={t.bookAVisitEyebrow}
@@ -205,12 +229,16 @@ export default function Appointment() {
       </section>
 
       {/* Form + side panel */}
-      <section className="bg-white">
+      <section>
         {/* Stays after the popup closes: the link cannot be shown again. */}
         {trackingToken && (
           <div className="container-clinic pt-12">
-            <div className="rounded-clinic border border-clinic-teal/40 bg-white p-6 shadow-card">
+            <div className="rounded-clinic border border-line bg-sage p-6 shadow-card [--fog:255_255_255]">
               <h3 className="text-xl font-semibold">{t.trackSaveTitle}</h3>
+              <p className="mt-2 text-sm text-clinic-ink/80">
+                <strong className="block text-clinic-ink">{t.appointmentPendingStatus}</strong>
+                {t.appointmentPendingAdvice}
+              </p>
               <p className="mb-4 mt-2 text-sm text-clinic-ink/80">{t.trackSaveDesc}</p>
               <TrackingLink key={trackingToken} token={trackingToken} language={language} />
             </div>
@@ -225,15 +253,11 @@ export default function Appointment() {
             transition={{ duration: 0.6, ease: 'easeOut' }}
             className="relative overflow-hidden rounded-clinic bg-clinic-gradient text-white px-7 py-9 md:px-9 md:py-10 lg:sticky lg:top-28"
           >
-            <div className="pointer-events-none absolute -bottom-14 -right-10 opacity-10">
-              <Cross size={220} strokeWidth={1} className="text-white" />
-            </div>
-
             <div className="relative w-16 h-16 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center mb-6">
               <CalendarCheck size={28} strokeWidth={2} />
             </div>
 
-            <h3 className="relative text-2xl font-display font-semibold mb-3">
+            <h3 className="relative text-2xl font-display font-semibold text-white mb-3">
               {t.appointmentPanelHeading}
             </h3>
             <p className="relative text-white/75 text-sm md:text-base leading-relaxed mb-8">
@@ -281,6 +305,7 @@ export default function Appointment() {
             noValidate
             className="rounded-clinic bg-white border border-clinic-mist shadow-card p-6 md:p-9"
           >
+            <h3 className="text-2xl font-display font-semibold mb-6">{t.appointmentFormHeading}</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="sm:col-span-2">
                 <label className={labelClass} htmlFor="fullName">
@@ -364,7 +389,7 @@ export default function Appointment() {
               <div>
                 <label className={labelClass} htmlFor="email">
                   <Mail size={14} className="inline mr-1.5 -mt-0.5" />
-                  {t.emailLabel} <span className="text-clinic-ink/40 font-normal">{t.optionalLabel}</span>
+                  {t.emailLabel} <span className="text-muted font-normal">{t.optionalLabel}</span>
                 </label>
                 <input
                   id="email"
@@ -481,7 +506,7 @@ export default function Appointment() {
                     />
                     <div className="flex justify-end mt-1.5">
                       <span
-                        className={`text-xs font-label ${reasonWordCount >= MAX_REASON_WORDS ? 'text-red-500' : 'text-clinic-ink/50'
+                        className={`text-xs font-label ${reasonWordCount >= MAX_REASON_WORDS ? 'text-red-700' : 'text-muted'
                           }`}
                       >
                         {t.wordsCounterTemplate
@@ -495,27 +520,48 @@ export default function Appointment() {
               </div>
 
               <div className="sm:col-span-2">
-                <span className={labelClass}>
+                <span id="existingPatientLabel" className={labelClass}>
                   <UserCheck size={14} className="inline mr-1.5 -mt-0.5" />
                   {t.existingPatientLabel}
                 </span>
-                <div className="flex gap-6 mt-1">
+                <div
+                  role="radiogroup"
+                  aria-labelledby="existingPatientLabel"
+                  aria-describedby={errors.existingPatient ? 'existingPatientError' : undefined}
+                  aria-required="true"
+                  aria-invalid={Boolean(errors.existingPatient)}
+                  className="flex gap-6 mt-1"
+                >
                   {['Yes', 'No'].map((opt) => (
                     <label key={opt} className="flex items-center gap-2 text-sm text-clinic-ink/80 cursor-pointer">
                       <input
                         type="radio"
                         value={opt}
                         className="w-4 h-4 accent-clinic-teal"
-                        {...register('existingPatient', { required: true })}
+                        {...register('existingPatient', { required: t.existingPatientRequired })}
                       />
                       {opt === 'Yes' ? t.yes : t.no}
                     </label>
                   ))}
                 </div>
+                <FieldError id="existingPatientError" message={errors.existingPatient?.message} />
+              </div>
+
+              <div className="sm:col-span-2">
+                <Turnstile
+                  key={turnstileRound}
+                  language={language}
+                  onToken={takeTurnstileToken}
+                  onUnavailable={showTurnstileUnavailable}
+                />
+                <div aria-live="polite">
+                  <FieldError message={t[turnstileError]} />
+                </div>
               </div>
             </div>
 
             <Button
+              ref={submitButtonRef}
               type="submit"
               variant="primary"
               disabled={submitting}
@@ -528,8 +574,11 @@ export default function Appointment() {
         </div>
       </section>
 
-      <Modal open={showSuccess} onClose={() => setShowSuccess(false)} title={t.appointmentSuccessTitle}>
-        <p>{t.thankYouForChoosingTemplate.replace('{name}', clinic.name.split('—')[0].trim())}</p>
+      <Modal open={showSuccess} onClose={closeSuccess} title={t.appointmentSuccessTitle}>
+        <p>
+          <strong className="block text-ink">{t.appointmentPendingStatus}</strong>
+          {t.appointmentPendingAdvice}
+        </p>
         <p className="mb-4 mt-2">{t.trackSaveDesc}</p>
         {trackingToken && <TrackingLink key={trackingToken} token={trackingToken} language={language} />}
       </Modal>

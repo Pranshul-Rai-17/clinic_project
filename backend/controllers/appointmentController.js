@@ -10,6 +10,7 @@ import {
   secretMatches,
   trackingToken,
 } from "../utils/trackingToken.js";
+import { checkTurnstile } from "../utils/turnstile.js";
 
 const PAGE_SIZE = 20;
 const LIST_FIELDS = "patientName phone appointmentDate slot session status";
@@ -29,12 +30,21 @@ const NOT_FOUND = "Appointment not found.";
 
 // ---- public ------------------------------------------------------------------
 const INVALID_BOOKING = "Invalid appointment details. Please check the form and try again.";
+const CHECK_REFUSED = "The security check did not succeed. Please try again.";
+const CHECK_UNAVAILABLE =
+  "The security check is not available. Please reload the page or call the clinic.";
 
 export const createAppointment = async (req, res) => {
   try {
     const booking = readBooking(req.body);
 
     if (!booking) return refuse(res, 400, INVALID_BOOKING);
+
+    // After validation, so a mistyped form does not use up the visitor's token.
+    const check = await checkTurnstile(req.body.turnstileToken);
+
+    if (check === "refused") return refuse(res, 403, CHECK_REFUSED);
+    if (check !== "passed") return refuse(res, 503, CHECK_UNAVAILABLE);
 
     const { secret, hash } = createTrackingSecret();
     const { _id } = await Appointment.create({ ...booking, trackingTokenHash: hash });

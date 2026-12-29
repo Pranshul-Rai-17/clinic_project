@@ -72,7 +72,7 @@ export default function Track() {
   }, [load])
 
   return (
-    <section className="bg-clinic-fog">
+    <section>
       <div className="container-clinic py-16 md:py-20">
         <SectionTitle eyebrow={t.trackEyebrow} title={t.trackTitle} subtitle={t.trackSubtitle} align="left" />
 
