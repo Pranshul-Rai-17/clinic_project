@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://drpramodrai.example.com/sitemap.xml
+Sitemap: https://drpkraiclinic.netlify.app/sitemap.xml

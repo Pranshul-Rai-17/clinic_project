@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
 const SITE_NAME = 'Dr. Pramod Kumar Rai — Urology Clinic'
-const SITE_URL = 'https://drpramodrai.example.com'
+const SITE_URL = 'https://drpkraiclinic.netlify.app'
 const DEFAULT_IMAGE = `${SITE_URL}/og-image.jpg`
 
 function setMetaTag(attr, key, content) {
