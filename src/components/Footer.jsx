@@ -9,7 +9,7 @@ export default function Footer() {
   const t = translations[language];
 
   return (
-    <footer className="bg-indigo text-white pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0">
+    <footer className="bg-indigo text-white pb-[max(9rem,calc(5.5rem+env(safe-area-inset-bottom)))] md:pb-0">
       <div className="container-clinic py-14 md:py-20 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.2fr] gap-10 lg:gap-16">
         <div className="md:col-span-2 lg:col-span-1">
           <p className="font-display font-extrabold text-[1.875rem] leading-tight">{t.doctorName}</p>
