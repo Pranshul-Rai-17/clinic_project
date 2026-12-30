@@ -1,68 +1,147 @@
-# Dr. Pramod Kumar Rai — Urology Clinic Website (Part 1)
+# Dr. Pramod Kumar Rai — Urology Clinic
 
-Premium, minimal clinic website built with React (Vite), Tailwind CSS,
-React Router, and Framer Motion. This is **Part 1**: project scaffold,
-shared components, and the complete Home page only.
+A bilingual clinic website with online appointment requests, private status tracking and an admin dashboard.
 
-## Getting started
+**Live site:** https://drpkraiclinic.netlify.app
+
+## Why I built it
+
+My father is a urologist in Bhilai, India. His clinic ran entirely on walk-ins, so he never knew how many
+patients would come or when he would be free. This site lets patients request an appointment, and shows him
+his day in one place.
+
+## What it does
+
+**For patients**
+- Browse the clinic's services, timings and FAQ in English or Hindi
+- Request an appointment for a date and time slot
+- Check its status through a private link, without creating an account
+
+**For the clinic**
+- See today's appointments and how many are pending, confirmed, completed or cancelled
+- Search by name or phone, and filter by date and status
+- Confirm, complete, cancel or reactivate appointments
+- Replace a patient's tracking link, which stops the old one working
+
+## Built with
+
+| Part | Technology |
+|---|---|
+| Frontend | React 18, Vite, Tailwind CSS, React Router, React Hook Form, Framer Motion |
+| Backend | Node.js, Express 5, Mongoose |
+| Database | MongoDB Atlas |
+| Bot protection | Cloudflare Turnstile |
+| Hosting | Netlify (frontend), Render (backend) |
+
+## How it fits together
+
+```
+Browser ──> Netlify ──────────────> Render ─────────> MongoDB Atlas
+            website, and /api       Express API       appointments, admins,
+            forwarded and signed                      sessions
+```
+
+The website and `/api` share one address, so the admin cookie stays first-party and no CORS setup is needed.
+
+## Decisions worth explaining
+
+- **Duplicate bookings are stopped by the database.** A partial unique index allows one active booking per
+  phone number, date and session. Checking first and saving second could let two simultaneous requests through.
+  Cancelled bookings are left out of the index, so cancelling frees the session.
+- **The API only accepts requests forwarded by the website.** Netlify signs each one, and the backend checks
+  the signature before doing any other work.
+- **Tracking links are treated like passwords.** Each holds a random 256-bit secret, and only its hash is
+  stored. The page shows the status, date and time, never the patient's details.
+- **Admin sessions live on the server.** Login uses bcrypt, `HttpOnly` cookies, CSRF tokens and rate limits.
+- **The proxy count was measured, not guessed.** Rate limits need the visitor's real address, and there turned
+  out to be five proxy hops between the visitor and the server.
+- **Dates follow India's calendar**, whatever the server's time zone.
+
+## Run it locally
+
+You need Node.js 24, a MongoDB database (6.0 or later) and a free
+[Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) widget that allows `localhost`.
+
+**1. Install**
 
 ```bash
 npm install
+cd backend
+npm install
+```
+
+**2. Add your settings.** Copy `.env.example` to `.env` in both the main folder and `backend/`, then fill in:
+
+| File | Setting | Value |
+|---|---|---|
+| `.env` | `VITE_TURNSTILE_SITE_KEY` | Your Turnstile site key |
+| `backend/.env` | `NODE_ENV` | `development` |
+| `backend/.env` | `MONGO_URI` | Your database address, including a database name |
+| `backend/.env` | `SESSION_SECRET` | At least 32 random characters |
+| `backend/.env` | `TURNSTILE_SECRET_KEY` | Your Turnstile secret key |
+| `backend/.env` | `TURNSTILE_ALLOWED_HOSTNAMES` | `localhost` |
+
+Never commit a `.env` file.
+
+**3. Start the backend**, from `backend/`:
+
+```bash
 npm run dev
 ```
 
-Open the URL Vite prints (typically http://localhost:5173).
-
-To build for production:
+**4. Start the website**, from the main folder in a second terminal. It opens at http://localhost:5173:
 
 ```bash
-npm run build
-npm run preview
+npm run dev
 ```
 
-## Design tokens (Tailwind, see `tailwind.config.js`)
+**5. Prepare the database**, once for each new database, from `backend/`. The first command creates an admin
+for `/admin`. The second turns on duplicate-booking protection, which is not added automatically:
 
-- `clinic-navy` `#0B3556` — primary, headings, nav
-- `clinic-blue` `#146A9C` — secondary, links/icons
-- `clinic-sky` `#4FA9D6` — light accent, hovers
-- `clinic-teal` `#1E8A82` — signature accent (used sparingly: CTAs, cross-mark motif)
-- `clinic-fog` `#F4F7F9` — light gray section backgrounds
-- `clinic-mist` `#E7EEF2` — borders/dividers
-- Display type: **Fraunces** (headings only) · Body/UI type: **Inter**
+```bash
+npm run create-admin
+npm run index:bookings -- --apply
+```
 
-The recurring "+" cross mark (via `lucide-react`'s `Cross` icon) is the
-signature motif throughout — eyebrows, section backgrounds, and cards —
-standing in for the generic numbered-step markers you'd see on a templated page.
+## Tests
 
-## Structure
+From `backend/`. These use made-up data and never connect to a database:
+
+```bash
+npm run test:dates
+npm run test:booking-index
+npm run test:booking-repair
+npm run test:admin-api
+```
+
+`test:auth` and `test:sessions` use the database in `MONGO_URI` and delete what they create. Run them only
+against a development database.
+
+## Deployment
+
+Netlify builds the website using `netlify.toml`, and Render runs `backend/`. Both deploy from `main`.
+`backend/.env.example` lists the production settings. Set `TRUST_PROXY` to the number of proxies in front of
+the server: 5 for this setup. Measure it again if the hosting changes.
+
+## What's next
+
+- OTP verification of the patient's phone number
+
+## Project structure
 
 ```
 src/
-  assets/dr-pramod-rai.jpg      doctor's photo (as supplied)
-  data/clinicInfo.js            single source of truth: doctor, clinic, timings, services, testimonials
-  components/
-    Navbar.jsx
-    Footer.jsx
-    Button.jsx
-    SectionTitle.jsx
-    FeatureCard.jsx
-    HeroSection.jsx
-  pages/
-    Home.jsx
-  App.jsx                       routing (only "/" is wired up)
-  main.jsx
-  index.css
+  pages/          public pages, and the dashboard in admin/
+  components/     shared interface parts
+  data/           clinic details, and English and Hindi text
+backend/
+  controllers/    booking, tracking and login
+  middleware/     signature check, login check, CSRF, rate limits
+  models/         appointments and admins
+  utils/          booking rules, dates, tracking links
+  scripts/        setup commands and tests
 ```
 
-## What's intentionally NOT included yet
+## Use of this code
 
-Per the current build scope, only the Home page exists. The Navbar and
-footer already link to `/about`, `/services`, `/appointment`, and
-`/contact` and `App.jsx` has commented-out `<Route>` placeholders — those
-pages will be added in a later part.
-
-## Content to update later
-
-- `clinic.phone` / `clinic.phoneDisplay` in `src/data/clinicInfo.js`
-- Testimonials are placeholder copy — replace with real patient quotes
-  (with permission) before launch.
+This is a real clinic's website. Please don't reuse the doctor's name, photo or clinic details.
