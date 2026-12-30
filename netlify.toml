@@ -12,7 +12,7 @@
 # TODO before the first deploy: replace the .invalid address with the real Render one.
 [[redirects]]
   from = "/api/*"
-  to = "https://render-address-not-set.invalid/api/:splat"
+  to = "https://clinic-project-11xy.onrender.com/api/:splat"
   status = 200
   force = true
   signed = "NETLIFY_PROXY_SECRET"
