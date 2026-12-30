@@ -32,14 +32,6 @@ app.use(helmet());
 // Before anything reads the request, so a refused one does no work.
 app.use("/api", createNetlifyOnly());
 
-// TEMPORARY: measures the right TRUST_PROXY value. Logs positions, never addresses. Remove after.
-app.use("/api", (req, _res, next) => {
-  const chain = (req.get("x-forwarded-for") ?? "").split(",").map((ip) => ip.trim());
-  const at = chain.lastIndexOf(req.get("x-nf-client-connection-ip"));
-  console.log(`proxy chain: ${chain.length} entries, TRUST_PROXY should be ${at < 0 ? "unknown" : chain.length - at}`);
-  next();
-});
-
 app.use(express.json());
 
 app.use(createSessionMiddleware());
