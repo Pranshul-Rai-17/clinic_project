@@ -9,7 +9,6 @@
   NODE_VERSION = "24"
 
 # The website and /api share one address. `signed` is the name of the variable, not the secret.
-# TODO before the first deploy: replace the .invalid address with the real Render one.
 [[redirects]]
   from = "/api/*"
   to = "https://clinic-project-11xy.onrender.com/api/:splat"

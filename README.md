@@ -4,6 +4,16 @@ A bilingual clinic website with online appointment requests, private status trac
 
 **Live site:** https://drpkraiclinic.netlify.app
 
+![Admin dashboard showing appointment counts and today's appointments](docs/screenshots/dashboard.jpg)
+
+| Request an appointment | Check its status | In Hindi |
+|---|---|---|
+| ![Booking form on a phone](docs/screenshots/booking.jpg) | ![Tracking page showing a confirmed appointment](docs/screenshots/tracking.jpg) | ![Home page in Hindi on a phone](docs/screenshots/hindi.jpg) |
+
+![Home page on a computer](docs/screenshots/home.jpg)
+
+*Patients shown are made up.*
+
 ## Why I built it
 
 My father is a urologist in Bhilai, India. His clinic ran entirely on walk-ins, so he never knew how many
