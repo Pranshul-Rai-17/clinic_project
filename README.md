@@ -6,9 +6,18 @@ A bilingual clinic website with online appointment requests, private status trac
 
 ![Admin dashboard showing appointment counts and today's appointments](docs/screenshots/dashboard.jpg)
 
-| Request an appointment | Check its status | In Hindi |
-|---|---|---|
-| ![Booking form on a phone](docs/screenshots/booking.jpg) | ![Tracking page showing a confirmed appointment](docs/screenshots/tracking.jpg) | ![Home page in Hindi on a phone](docs/screenshots/hindi.jpg) |
+<table>
+  <tr>
+    <th width="33%">Request an appointment</th>
+    <th width="33%">Check its status</th>
+    <th width="33%">In Hindi</th>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/booking.jpg" alt="Booking form on a phone"></td>
+    <td><img src="docs/screenshots/tracking.jpg" alt="Tracking page showing a confirmed appointment"></td>
+    <td><img src="docs/screenshots/hindi.jpg" alt="Home page in Hindi on a phone"></td>
+  </tr>
+</table>
 
 ![Home page on a computer](docs/screenshots/home.jpg)
 
